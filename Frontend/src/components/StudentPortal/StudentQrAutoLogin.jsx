@@ -75,7 +75,7 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
         {/* Header Branding */}
         <div className="modern-qr-header">
           <div className="academy-badge-halo">
-            <ShieldCheck size={36} color="#eab308" />
+            <ShieldCheck size={36} color="#ef4444" />
           </div>
           <div className="academy-brand-pill">
             <Flame size={12} color="#ef4444" />
@@ -89,7 +89,7 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
         {status === 'processing' && (
           <div className="status-box processing">
             <div className="qr-spin-ring">
-              <RefreshCw size={32} className="spinning-icon" color="#eab308" />
+              <RefreshCw size={32} className="spinning-icon" color="#ef4444" />
             </div>
             <h3 className="status-title">Verifying Student ID</h3>
             <div className="target-id-pill">{studentId || 'Scanning...'}</div>
@@ -160,7 +160,7 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
 
         {/* Footer */}
         <div className="modern-qr-footer">
-          <Sparkles size={13} color="#eab308" />
+          <Sparkles size={13} color="#ef4444" />
           <span>Official MASTERFIT Academy Digital ID Pass</span>
         </div>
       </div>
@@ -188,7 +188,7 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
           width: 480px;
           max-width: 90vw;
           height: 340px;
-          background: radial-gradient(circle, rgba(234, 179, 8, 0.14) 0%, rgba(239, 68, 68, 0.06) 45%, transparent 70%);
+          background: radial-gradient(circle, rgba(229, 9, 20, 0.14) 0%, rgba(220, 38, 38, 0.06) 45%, transparent 70%);
           pointer-events: none;
           z-index: 0;
           filter: blur(40px);
@@ -205,7 +205,7 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
           border: 1px solid rgba(255, 255, 255, 0.1);
           border-radius: 20px;
           padding: 34px 26px;
-          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(234, 179, 8, 0.15);
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(229, 9, 20, 0.15);
           box-sizing: border-box;
           text-align: center;
         }
@@ -215,12 +215,12 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
           height: 64px;
           margin: 0 auto 12px;
           border-radius: 18px;
-          background: linear-gradient(135deg, rgba(234, 179, 8, 0.18), rgba(239, 68, 68, 0.12));
-          border: 1px solid rgba(234, 179, 8, 0.35);
+          background: linear-gradient(135deg, rgba(229, 9, 20, 0.18), rgba(220, 38, 38, 0.12));
+          border: 1px solid rgba(229, 9, 20, 0.35);
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 8px 24px rgba(234, 179, 8, 0.2);
+          box-shadow: 0 8px 24px rgba(229, 9, 20, 0.2);
         }
 
         .academy-brand-pill {
@@ -247,7 +247,7 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
 
         .qr-badge-sub {
           display: inline-block;
-          color: #eab308;
+          color: #f87171;
           font-size: 0.72rem;
           font-weight: 700;
           letter-spacing: 1px;
@@ -264,8 +264,8 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
           width: 68px;
           height: 68px;
           border-radius: 50%;
-          background: rgba(234, 179, 8, 0.1);
-          border: 2px dashed rgba(234, 179, 8, 0.4);
+          background: rgba(229, 9, 20, 0.1);
+          border: 2px dashed rgba(229, 9, 20, 0.4);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -298,9 +298,9 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
 
         .target-id-pill {
           display: inline-block;
-          background: rgba(234, 179, 8, 0.12);
-          border: 1px solid rgba(234, 179, 8, 0.3);
-          color: #fef08a;
+          background: rgba(229, 9, 20, 0.12);
+          border: 1px solid rgba(229, 9, 20, 0.3);
+          color: #fca5a5;
           padding: 4px 14px;
           border-radius: 20px;
           font-size: 0.85rem;
@@ -388,13 +388,14 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
         }
 
         .qr-action-btn.primary {
-          background: #eab308;
-          color: #0b0e15;
+          background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+          color: #ffffff;
           border: none;
+          box-shadow: 0 4px 14px rgba(229, 9, 20, 0.35);
         }
 
         .qr-action-btn.primary:hover {
-          background: #facc15;
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
         }
 
         .qr-action-btn.secondary {

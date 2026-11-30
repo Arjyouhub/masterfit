@@ -189,7 +189,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
       <div className="qr-modal-content">
         <div className="qr-modal-header">
           <div className="qr-modal-title">
-            <Camera size={20} color="#eab308" />
+            <Camera size={20} color="#ef4444" />
             <span>{title}</span>
           </div>
           <button className="qr-modal-close" onClick={handleClose} title="Close Scanner">
@@ -418,7 +418,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           position: absolute;
           width: 28px;
           height: 28px;
-          border-color: #eab308;
+          border-color: #ef4444;
           border-style: solid;
         }
         .scan-corner.top-left {
@@ -449,8 +449,8 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           position: absolute;
           width: calc(100% - 60px);
           height: 2px;
-          background: linear-gradient(90deg, transparent, #eab308, #facc15, #eab308, transparent);
-          box-shadow: 0 0 8px #eab308;
+          background: linear-gradient(90deg, transparent, #ef4444, #f87171, #ef4444, transparent);
+          box-shadow: 0 0 8px #ef4444;
           animation: scanLaser 2.2s infinite ease-in-out;
         }
         @keyframes scanLaser {
@@ -479,7 +479,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
         .quick-photo-link {
           background: transparent;
           border: none;
-          color: #facc15;
+          color: #f87171;
           display: inline-flex;
           align-items: center;
           gap: 4px;
@@ -541,13 +541,13 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           transition: all 0.2s;
         }
         .photo-shutter-btn.primary {
-          background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+          background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
           border: none;
-          color: #0b0e15;
-          box-shadow: 0 4px 16px rgba(234, 179, 8, 0.3);
+          color: #ffffff;
+          box-shadow: 0 4px 16px rgba(229, 9, 20, 0.35);
         }
         .photo-shutter-btn.primary:hover {
-          background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
           transform: translateY(-1px);
         }
         .photo-shutter-btn.secondary {
@@ -593,15 +593,15 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           outline: none;
         }
         .manual-id-input:focus {
-          border-color: #eab308;
+          border-color: #ef4444;
         }
         .manual-id-submit-btn {
           display: flex;
           align-items: center;
           gap: 4px;
-          background: #eab308;
+          background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
           border: none;
-          color: #0b0e15;
+          color: #ffffff;
           padding: 0 14px;
           border-radius: 8px;
           font-size: 0.82rem;
@@ -635,8 +635,8 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           transition: all 0.2s;
         }
         .torch-toggle-btn.active {
-          background: #eab308;
-          color: #0b0e15;
+          background: #e50914;
+          color: #ffffff;
           font-weight: 700;
         }
         .photo-action-btn:hover, .torch-toggle-btn:hover {

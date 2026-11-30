@@ -6879,15 +6879,15 @@ mark.search-highlight {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #0b0e15;
+  background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+  color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.25);
   padding: 0.65rem 1.25rem;
   border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 4px 16px rgba(229, 9, 20, 0.35);
   transition: all 0.2s ease;
   white-space: nowrap;
 }
@@ -6895,7 +6895,7 @@ mark.search-highlight {
 .hero-idcard-btn:hover {
   filter: brightness(1.1);
   transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.45);
+  box-shadow: 0 6px 22px rgba(229, 9, 20, 0.45);
 }
 
 .hero-idcard-btn:active {
@@ -6980,9 +6980,9 @@ mark.search-highlight {
   font-weight: 800;
   padding: 0.2rem 0.6rem;
   border-radius: 8px;
-  background: rgba(234, 179, 8, 0.16);
-  color: #facc15;
-  border: 1px solid rgba(234, 179, 8, 0.35);
+  background: rgba(225, 29, 72, 0.16);
+  color: #fb7185;
+  border: 1px solid rgba(225, 29, 72, 0.35);
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -7019,14 +7019,14 @@ mark.search-highlight {
   gap: 0.4rem;
   padding: 0.32rem 0.8rem;
   border-radius: 999px;
-  background: rgba(234, 179, 8, 0.1);
-  border: 1px solid rgba(234, 179, 8, 0.25);
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.28);
   font-size: 0.78rem;
   color: #cbd5e1;
 }
 
 .belt-milestone-pill strong {
-  color: #facc15;
+  color: #60a5fa;
 }
 
 .belt-verified-pill {
@@ -7098,7 +7098,7 @@ mark.search-highlight {
   font-weight: 900;
   letter-spacing: 1.5px;
   color: rgba(255, 255, 255, 0.95);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(250, 204, 21, 0.4);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(255, 255, 255, 0.25);
   text-transform: uppercase;
 }
 
@@ -7106,7 +7106,7 @@ mark.search-highlight {
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 2px;
-  color: #fde047;
+  color: #f8fafc;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
@@ -7137,7 +7137,7 @@ mark.search-highlight {
   width: 7px;
   height: 38px;
   border-radius: 2px;
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.95), inset 0 0 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9), inset 0 0 2px rgba(0, 0, 0, 0.3);
 }
 
 .belt-plain-kyu {
@@ -7231,7 +7231,7 @@ mark.search-highlight {
 
 .stat-icon.att { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .stat-icon.fee { background: rgba(225, 29, 72, 0.15); color: #fb7185; }
-.stat-icon.action { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+.stat-icon.action { background: rgba(225, 29, 72, 0.15); color: #fb7185; }
 
 .stat-icon-wrap {
   width: 36px;
@@ -7244,7 +7244,7 @@ mark.search-highlight {
 
 .stat-icon-wrap.att { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .stat-icon-wrap.fee { background: rgba(225, 29, 72, 0.15); color: #fb7185; }
-.stat-icon-wrap.action { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+.stat-icon-wrap.action { background: rgba(225, 29, 72, 0.15); color: #fb7185; }
 
 .stat-progress-track {
   width: 100%;
@@ -7652,9 +7652,9 @@ mark.search-highlight {
 }
 
 .status-review {
-  background: rgba(234, 179, 8, 0.15);
-  color: #facc15;
-  border: 1px solid rgba(234, 179, 8, 0.3);
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
 .status-rejected {
@@ -7670,7 +7670,7 @@ mark.search-highlight {
 }
 
 .green-sub-text { font-size: 0.78rem; color: #4ade80; }
-.amber-sub-text { font-size: 0.78rem; color: #facc15; }
+.amber-sub-text { font-size: 0.78rem; color: #38bdf8; }
 .red-sub-text { font-size: 0.78rem; color: #f87171; }
 .gray-sub-text { font-size: 0.78rem; color: #64748b; }
 

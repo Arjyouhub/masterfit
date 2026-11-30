@@ -113,7 +113,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         {/* Top Academy Crest & Title */}
         <div className="modern-login-header">
           <div className="academy-badge-halo">
-            <ShieldCheck size={36} color="#eab308" />
+            <ShieldCheck size={36} color="#ef4444" />
           </div>
           <div className="academy-brand-pill">
             <Flame size={12} color="#ef4444" />
@@ -141,7 +141,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         <div className="modern-qr-card">
           <div className="qr-card-left">
             <div className="qr-chip-icon">
-              <QrCode size={24} color="#eab308" />
+              <QrCode size={24} color="#ef4444" />
             </div>
             <div className="qr-card-copy">
               <span className="qr-card-title">Have an ID Card?</span>
@@ -169,7 +169,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
             <label className="field-label">Unique Student ID</label>
             <div className="field-input-container">
               <div className="field-icon-badge">
-                <CreditCard size={18} color="#eab308" />
+                <CreditCard size={18} color="#ef4444" />
               </div>
               <input
                 type="text"
@@ -209,7 +209,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         {/* Bottom Utility Links */}
         <div className="modern-login-foot">
           <div className="security-notice-badge">
-            <Sparkles size={13} color="#eab308" />
+            <Sparkles size={13} color="#ef4444" />
             <span>Zero Password & Zero OTP Required &bull; Masterfit Academy</span>
           </div>
 
@@ -261,7 +261,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           width: 500px;
           max-width: 90vw;
           height: 350px;
-          background: radial-gradient(circle, rgba(234, 179, 8, 0.12) 0%, rgba(239, 68, 68, 0.05) 45%, transparent 70%);
+          background: radial-gradient(circle, rgba(229, 9, 20, 0.14) 0%, rgba(220, 38, 38, 0.05) 45%, transparent 70%);
           pointer-events: none;
           z-index: 0;
           filter: blur(40px);
@@ -278,7 +278,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           border: 1px solid rgba(255, 255, 255, 0.1);
           border-radius: 20px;
           padding: 32px 28px;
-          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(234, 179, 8, 0.15);
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(229, 9, 20, 0.15);
           box-sizing: border-box;
           animation: modernFadeIn 0.35s ease-out;
         }
@@ -298,12 +298,12 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           height: 64px;
           margin: 0 auto 12px;
           border-radius: 18px;
-          background: linear-gradient(135deg, rgba(234, 179, 8, 0.18), rgba(239, 68, 68, 0.12));
-          border: 1px solid rgba(234, 179, 8, 0.35);
+          background: linear-gradient(135deg, rgba(229, 9, 20, 0.18), rgba(220, 38, 38, 0.12));
+          border: 1px solid rgba(229, 9, 20, 0.35);
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 8px 24px rgba(234, 179, 8, 0.2);
+          box-shadow: 0 8px 24px rgba(229, 9, 20, 0.2);
         }
 
         .academy-brand-pill {
@@ -369,8 +369,8 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          background: linear-gradient(135deg, rgba(234, 179, 8, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
-          border: 1px dashed rgba(234, 179, 8, 0.38);
+          background: linear-gradient(135deg, rgba(229, 9, 20, 0.1) 0%, rgba(185, 28, 28, 0.05) 100%);
+          border: 1px dashed rgba(229, 9, 20, 0.38);
           border-radius: 14px;
           padding: 12px 14px;
           margin-bottom: 20px;
@@ -387,8 +387,8 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           width: 42px;
           height: 42px;
           border-radius: 10px;
-          background: rgba(234, 179, 8, 0.18);
-          border: 1px solid rgba(234, 179, 8, 0.3);
+          background: rgba(229, 9, 20, 0.18);
+          border: 1px solid rgba(229, 9, 20, 0.3);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -405,7 +405,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         .qr-card-title {
           font-size: 0.8rem;
           font-weight: 700;
-          color: #fef08a;
+          color: #fca5a5;
           margin-bottom: 2px;
         }
 
@@ -419,8 +419,8 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: #eab308;
-          color: #0b0e15;
+          background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+          color: #ffffff;
           border: none;
           padding: 9px 13px;
           border-radius: 10px;
@@ -430,13 +430,13 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           white-space: nowrap;
           flex-shrink: 0;
           transition: all 0.2s ease;
-          box-shadow: 0 3px 12px rgba(234, 179, 8, 0.3);
+          box-shadow: 0 3px 12px rgba(229, 9, 20, 0.35);
         }
 
         .qr-scan-launch-btn:hover {
-          background: #facc15;
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
           transform: translateY(-1px);
-          box-shadow: 0 5px 16px rgba(234, 179, 8, 0.45);
+          box-shadow: 0 5px 16px rgba(229, 9, 20, 0.45);
         }
 
         /* Divider */
@@ -516,9 +516,9 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         }
 
         .modern-text-input:focus {
-          border-color: #eab308;
+          border-color: #ef4444;
           background: rgba(15, 23, 42, 0.95);
-          box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.2);
+          box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
         }
 
         .field-hint-text {
@@ -535,21 +535,21 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           width: 100%;
           height: 48px;
           margin-top: 6px;
-          background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-          color: #0b0e15;
+          background: linear-gradient(135deg, #e50914 0%, #b20710 100%);
+          color: #ffffff;
           border: none;
           border-radius: 12px;
           font-size: 0.92rem;
           font-weight: 700;
           cursor: pointer;
           transition: all 0.2s ease;
-          box-shadow: 0 4px 16px rgba(234, 179, 8, 0.35);
+          box-shadow: 0 4px 16px rgba(229, 9, 20, 0.35);
         }
 
         .modern-submit-btn:hover:not(:disabled) {
-          background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
           transform: translateY(-1px);
-          box-shadow: 0 6px 20px rgba(234, 179, 8, 0.45);
+          box-shadow: 0 6px 20px rgba(229, 9, 20, 0.45);
         }
 
         .modern-submit-btn:disabled {
