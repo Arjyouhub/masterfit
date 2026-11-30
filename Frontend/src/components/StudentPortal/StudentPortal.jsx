@@ -67,14 +67,23 @@ export default function StudentPortal({ apiBaseUrl, initialStudent, token, sessi
     }
   };
 
+  const [fetchError, setFetchError] = useState(false);
+
   // Fetch all initial data
   const loadPortalData = async () => {
     try {
       setRefreshing(true);
+      setFetchError(false);
       const headers = { 'Authorization': `Bearer ${authToken}` };
 
       // 1. Profile / Me
       const meRes = await fetch(`${apiBaseUrl}/student/me`, { headers });
+      if (meRes.status === 401 || meRes.status === 403) {
+        if (onLogout) {
+          onLogout();
+          return;
+        }
+      }
       if (meRes.ok) {
         const meJson = await meRes.json();
         setProfileData(meJson);
@@ -85,6 +94,8 @@ export default function StudentPortal({ apiBaseUrl, initialStudent, token, sessi
           } catch (e) {}
         }
         setUnreadNotifsCount(meJson.unreadNotifications || 0);
+      } else {
+        setFetchError(true);
       }
 
       // 2. Fees
@@ -117,6 +128,7 @@ export default function StudentPortal({ apiBaseUrl, initialStudent, token, sessi
       }
     } catch (err) {
       console.error('Error loading student portal data:', err);
+      setFetchError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -427,6 +439,41 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
 
         {/* Dynamic Tab Body */}
         <div className="student-tab-viewport">
+          {fetchError && (
+            <div style={{
+              background: 'rgba(239, 68, 68, 0.12)',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+              borderRadius: '12px',
+              padding: '12px 16px',
+              marginBottom: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '10px'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#fca5a5', fontSize: '0.85rem' }}>
+                <AlertCircle size={18} />
+                <span>Connecting to academy server. Tap retry to sync your records.</span>
+              </div>
+              <button 
+                type="button" 
+                onClick={loadPortalData}
+                style={{
+                  background: '#1e2638',
+                  border: '1px solid #3b82f6',
+                  color: '#60a5fa',
+                  padding: '5px 12px',
+                  borderRadius: '6px',
+                  fontSize: '0.78rem',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
+                ↻ Retry
+              </button>
+            </div>
+          )}
           {/* TAB: DASHBOARD */}
           {currentTab === 'dashboard' && (
             <div className="student-dashboard-view">
@@ -1180,15 +1227,15 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                   </div>
                 </div>
 
-                {/* Section 2: Personal & Contact Information */}
+                {/* Section 2: Personal Identification */}
                 <div className="profile-modern-card">
                   <div className="profile-section-header">
                     <div className="section-icon-badge personal">
                       <User size={20} />
                     </div>
                     <div>
-                      <h3>Personal & Contact Info</h3>
-                      <p>Registered identification and verified guardian details</p>
+                      <h3>Personal Identification</h3>
+                      <p>Registered identification and verified academy records</p>
                     </div>
                   </div>
 
@@ -1222,64 +1269,6 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                         {copiedField === 'sid' ? <Check size={13} color="#4ade80" /> : <Copy size={13} />}
                       </button>
                     </div>
-
-                    {/* Contact Details (Only if real phone exists) */}
-                    {(() => {
-                      const rawMob = student?.phone || student?.mobileNumber || '';
-                      const cleanMob = rawMob && rawMob !== '0000000000' && rawMob !== '—' && rawMob !== 'N/A' ? String(rawMob).trim() : '';
-                      const rawPar = student?.parentPhone || '';
-                      const cleanPar = rawPar && rawPar !== '0000000000' && rawPar !== '—' && rawPar !== 'N/A' ? String(rawPar).trim() : '';
-                      const activePhone = cleanMob || cleanPar;
-                      if (!activePhone) return null;
-                      const displayPhone = activePhone.startsWith('+') ? activePhone : `+91 ${activePhone.replace(/^91/, '')}`;
-
-                      return (
-                        <>
-                          <div className="modern-detail-tile">
-                            <div className="tile-icon-wrap mobile">
-                              <Smartphone size={18} />
-                            </div>
-                            <div className="tile-info">
-                              <div className="tile-label-row">
-                                <span className="tile-label">Contact Number</span>
-                              </div>
-                              <span className="tile-value">{displayPhone}</span>
-                            </div>
-                            <button
-                              type="button"
-                              className="tile-copy-btn"
-                              onClick={() => handleCopy(activePhone, 'mobile')}
-                              title="Copy Phone Number"
-                            >
-                              {copiedField === 'mobile' ? <Check size={13} color="#4ade80" /> : <Copy size={13} />}
-                            </button>
-                          </div>
-
-                          {/* Parent / Guardian Phone */}
-                          <div className="modern-detail-tile">
-                            <div className="tile-icon-wrap parent">
-                              <Users size={18} />
-                            </div>
-                            <div className="tile-info">
-                              <span className="tile-label">Guardian Phone</span>
-                              <span className="tile-value">
-                                {cleanPar ? (cleanPar.startsWith('+') ? cleanPar : `+91 ${cleanPar.replace(/^91/, '')}`) : (cleanMob ? 'Same as student phone' : 'Not Provided')}
-                              </span>
-                            </div>
-                            {cleanPar && (
-                              <button
-                                type="button"
-                                className="tile-copy-btn"
-                                onClick={() => handleCopy(cleanPar, 'parent')}
-                                title="Copy Parent Number"
-                              >
-                                {copiedField === 'parent' ? <Check size={13} color="#4ade80" /> : <Copy size={13} />}
-                              </button>
-                            )}
-                          </div>
-                        </>
-                      );
-                    })()}
 
                     {/* Date of Birth */}
                     <div className="modern-detail-tile">
