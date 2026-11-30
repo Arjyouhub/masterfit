@@ -116,16 +116,28 @@ export async function validateStudentQRPayload(qrData) {
     }
 
     const cleanSid = String(parsed.sid).trim().toUpperCase();
-    const cleanNum = parseStudentIdNumber(cleanSid);
+    const formattedHyphenSid = cleanSid.replace(/^MF-?([A-Z]{3})-?(\d+)$/i, 'MF-$1-$2');
+    const isMfId = /^MF/i.test(cleanSid);
 
-    let student = await Student.findOne({ uniqueStudentId: cleanSid });
-    if (!student && cleanNum) {
+    let student = null;
+    if (isMfId) {
       student = await Student.findOne({
         $or: [
-          { id: cleanNum },
-          { admissionNumber: String(cleanNum) }
+          { uniqueStudentId: cleanSid },
+          { uniqueStudentId: formattedHyphenSid },
+          { uniqueStudentId: new RegExp(`^${cleanSid.replace(/-/g, '[-]?')}$`, 'i') }
         ]
       });
+    } else {
+      const cleanNum = parseStudentIdNumber(cleanSid);
+      if (cleanNum) {
+        student = await Student.findOne({
+          $or: [
+            { id: cleanNum },
+            { admissionNumber: String(cleanNum) }
+          ]
+        });
+      }
     }
 
     if (!student) {

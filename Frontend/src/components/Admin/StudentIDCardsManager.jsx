@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   CreditCard, Search, Filter, Printer, Download, RefreshCw, ShieldAlert, ShieldCheck,
-  CheckCircle, Clock, Eye, AlertCircle, Sparkles, Check, ChevronDown, CheckSquare, Square
+  CheckCircle, Clock, Eye, AlertCircle, Sparkles, Check, ChevronDown, CheckSquare, Square,
+  RotateCcw, Wifi, Copy
 } from 'lucide-react';
 import StudentIDCard from '../StudentPortal/StudentIDCard.jsx';
 
@@ -10,6 +11,8 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [wifiIp, setWifiIp] = useState('192.168.31.239');
+  const [wifiCopied, setWifiCopied] = useState(false);
 
   // Filters
   const [selectedBranch, setSelectedBranch] = useState(userBranch || 'All');
@@ -30,7 +33,22 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
     }
   }, [userBranch, userRole]);
 
-  const fetchIdCardsList = async () => {
+  // Fetch local Wi-Fi IP for phone testing
+  useEffect(() => {
+    fetch(`${apiBaseUrl}/system/network-info`)
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.wifiIp) {
+          setWifiIp(d.wifiIp);
+          if (typeof window !== 'undefined') {
+            window.__MASTERFIT_WIFI_IP__ = d.wifiIp;
+          }
+        }
+      })
+      .catch(() => {});
+  }, [apiBaseUrl]);
+
+  const fetchIdCardsList = async (currentSearch = searchQuery) => {
     setLoading(true);
     setError('');
     try {
@@ -42,7 +60,7 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
       if (activeBranch && activeBranch !== 'All') params.append('branch', activeBranch);
       if (selectedBatch && selectedBatch !== 'All') params.append('batch', selectedBatch);
       if (selectedStatus && selectedStatus !== 'All') params.append('status', selectedStatus);
-      if (searchQuery.trim()) params.append('search', searchQuery.trim());
+      if (currentSearch && currentSearch.trim()) params.append('search', currentSearch.trim());
 
       const res = await fetch(`${apiBaseUrl}/admin/id-cards/list?${params.toString()}`, {
         headers: { 'Authorization': `Bearer ${sessionToken}` }
@@ -61,9 +79,20 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
     fetchIdCardsList();
   }, [selectedBranch, selectedBatch, selectedStatus]);
 
+  // Debounced search on typing
+  const searchTimeoutRef = useRef(null);
+  const handleSearchChange = (val) => {
+    setSearchQuery(val);
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
+      fetchIdCardsList(val);
+    }, 250);
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    fetchIdCardsList();
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    fetchIdCardsList(searchQuery);
   };
 
   // Quick Action: Regenerate QR Code
@@ -71,9 +100,10 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
     if (!window.confirm(`Are you sure you want to regenerate QR code for ${student.name} (${student.uniqueStudentId})? Any old printed cards will become inactive.`)) {
       return;
     }
-    setActionInProgress(student.id);
+    const studentIdentifier = student.id || student.uniqueStudentId;
+    setActionInProgress(studentIdentifier);
     try {
-      const res = await fetch(`${apiBaseUrl}/admin/students/${student.id}/regenerate-qr`, {
+      const res = await fetch(`${apiBaseUrl}/admin/students/${studentIdentifier}/regenerate-qr`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -97,9 +127,16 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
     if (!window.confirm(`Revoke QR code for ${student.name}? The student won't be able to log in or mark attendance using this card.`)) {
       return;
     }
-    setActionInProgress(student.id);
+    const studentIdentifier = student.id || student.uniqueStudentId;
+    setActionInProgress(studentIdentifier);
+    // Optimistic UI update
+    setStudents(prev => prev.map(s => 
+      (s.id === student.id || (student.uniqueStudentId && s.uniqueStudentId === student.uniqueStudentId))
+        ? { ...s, qrStatus: 'Revoked' } 
+        : s
+    ));
     try {
-      const res = await fetch(`${apiBaseUrl}/admin/students/${student.id}/revoke-qr`, {
+      const res = await fetch(`${apiBaseUrl}/admin/students/${studentIdentifier}/revoke-qr`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -113,6 +150,7 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
       setTimeout(() => setSuccessMsg(''), 4000);
     } catch (err) {
       setError(err.message);
+      fetchIdCardsList();
     } finally {
       setActionInProgress(null);
     }
@@ -123,9 +161,16 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
     if (!window.confirm(`Unrevoke and restore ID card / QR code for ${student.name}? The student will be able to log in and mark attendance again.`)) {
       return;
     }
-    setActionInProgress(student.id);
+    const studentIdentifier = student.id || student.uniqueStudentId;
+    setActionInProgress(studentIdentifier);
+    // Optimistic UI update
+    setStudents(prev => prev.map(s => 
+      (s.id === student.id || (student.uniqueStudentId && s.uniqueStudentId === student.uniqueStudentId))
+        ? { ...s, qrStatus: 'Active' } 
+        : s
+    ));
     try {
-      const res = await fetch(`${apiBaseUrl}/admin/students/${student.id}/unrevoke-qr`, {
+      const res = await fetch(`${apiBaseUrl}/admin/students/${studentIdentifier}/unrevoke-qr`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -139,6 +184,7 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
       setTimeout(() => setSuccessMsg(''), 4000);
     } catch (err) {
       setError(err.message);
+      fetchIdCardsList();
     } finally {
       setActionInProgress(null);
     }
@@ -193,6 +239,16 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
   const printedCount = students.filter(s => s.idCardStatus === 'Printed').length;
   const pendingCount = students.filter(s => s.idCardStatus === 'Pending' || !s.idCardStatus).length;
 
+  // Check if running on local development network (localhost or LAN IP)
+  const isLocalNetwork = typeof window !== 'undefined' && (
+    window.location.hostname === 'localhost' || 
+    window.location.hostname === '127.0.0.1' ||
+    /^192\.168\./.test(window.location.hostname) ||
+    /^10\./.test(window.location.hostname) ||
+    /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(window.location.hostname) ||
+    window.location.hostname.endsWith('.local')
+  );
+
   return (
     <div className="id-cards-admin-container">
       {/* Top Header */}
@@ -227,6 +283,34 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
           </button>
         </div>
       </div>
+
+      {/* Local Wi-Fi Mobile Testing Banner - Only shown in local development, completely hidden in live production */}
+      {isLocalNetwork && (
+        <div className="id-wifi-banner">
+          <div className="id-wifi-banner-content">
+            <div className="wifi-info-left">
+              <Wifi size={18} color="#22c55e" />
+              <span className="wifi-title">Mobile Testing (Local Wi-Fi):</span>
+              <span className="wifi-desc">Connect phone to same Wi-Fi & open:</span>
+              <code className="wifi-link">http://{wifiIp}:5173</code>
+            </div>
+            <button 
+              type="button" 
+              className="copy-wifi-btn"
+              onClick={() => {
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText(`http://${wifiIp}:5173`);
+                  setWifiCopied(true);
+                  setTimeout(() => setWifiCopied(false), 2500);
+                }
+              }}
+            >
+              {wifiCopied ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
+              <span>{wifiCopied ? 'Copied!' : 'Copy Mobile URL'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Metrics Row */}
       <div className="id-metrics-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
@@ -267,10 +351,10 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
             type="text" 
             placeholder="Search by student name or ID (e.g. Rahul or MF-0001)..." 
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
           />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); fetchIdCardsList(); }} className="clear-search-btn">
+            <button type="button" onClick={() => { setSearchQuery(''); fetchIdCardsList(''); }} className="clear-search-btn">
               &times;
             </button>
           )}
@@ -410,8 +494,20 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
                     </td>
 
                     <td data-label="QR Status" className="id-td-qr">
-                      {student.qrStatus === 'Revoked' ? (
-                        <span className="qr-status-pill revoked">Revoked</span>
+                      {String(student.qrStatus || '').toLowerCase() === 'revoked' ? (
+                        <div className="revoked-status-wrap">
+                          <span className="qr-status-pill revoked">Revoked</span>
+                          <button
+                            type="button"
+                            className="unrevoke-inline-btn"
+                            onClick={() => handleUnrevokeQR(student)}
+                            disabled={actionInProgress === (student.id || student.uniqueStudentId)}
+                            title="Click to Unrevoke and activate ID Card QR code"
+                          >
+                            <RotateCcw size={12} />
+                            <span>Unrevoke</span>
+                          </button>
+                        </div>
                       ) : (
                         <span className="qr-status-pill active">Active</span>
                       )}
@@ -436,21 +532,21 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
                           <span className="mobile-action-label">Print Card</span>
                         </button>
 
-                        {student.qrStatus === 'Revoked' ? (
+                        {String(student.qrStatus || '').toLowerCase() === 'revoked' ? (
                           <button 
                             className="action-icon-btn unrevoke"
                             onClick={() => handleUnrevokeQR(student)}
-                            disabled={actionInProgress === student.id}
+                            disabled={actionInProgress === (student.id || student.uniqueStudentId)}
                             title="Unrevoke / Restore Card & QR Code"
                           >
-                            <ShieldCheck size={15} />
+                            <ShieldCheck size={16} />
                             <span className="mobile-action-label">Unrevoke</span>
                           </button>
                         ) : (
                           <button 
                             className="action-icon-btn revoke"
                             onClick={() => handleRevokeQR(student)}
-                            disabled={actionInProgress === student.id}
+                            disabled={actionInProgress === (student.id || student.uniqueStudentId)}
                             title="Revoke QR Code"
                           >
                             <ShieldAlert size={15} />
@@ -798,6 +894,93 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
           color: #0b0e14;
           border-color: #22c55e;
           box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+        }
+
+        .revoked-status-wrap {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        .unrevoke-inline-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 3px 8px;
+          border-radius: 6px;
+          background: rgba(34, 197, 94, 0.15);
+          color: #4ade80;
+          border: 1px solid rgba(34, 197, 94, 0.4);
+          font-size: 0.72rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .unrevoke-inline-btn:hover {
+          background: #22c55e;
+          color: #0b0e14;
+          border-color: #22c55e;
+          box-shadow: 0 0 8px rgba(34, 197, 94, 0.3);
+        }
+        .unrevoke-inline-btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .id-wifi-banner {
+          background: linear-gradient(90deg, rgba(34, 197, 94, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%);
+          border: 1px solid rgba(34, 197, 94, 0.25);
+          border-radius: 12px;
+          padding: 10px 16px;
+          margin-bottom: 20px;
+        }
+        .id-wifi-banner-content {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .wifi-info-left {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+          font-size: 0.82rem;
+        }
+        .wifi-title {
+          font-weight: 700;
+          color: #4ade80;
+        }
+        .wifi-desc {
+          color: #94a3b8;
+        }
+        .wifi-link {
+          background: #090c12;
+          color: #facc15;
+          padding: 3px 8px;
+          border-radius: 6px;
+          border: 1px solid rgba(234, 179, 8, 0.3);
+          font-family: monospace;
+          font-size: 0.82rem;
+        }
+        .copy-wifi-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 5px 12px;
+          border-radius: 6px;
+          background: #1e2638;
+          border: 1px solid #2a3449;
+          color: #f8fafc;
+          font-size: 0.78rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+        .copy-wifi-btn:hover {
+          background: #28334a;
+          border-color: #3b82f6;
         }
 
         .admin-id-alert {

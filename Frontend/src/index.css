@@ -7580,6 +7580,19 @@ mark.search-highlight {
   color: #64748b;
 }
 
+.day-non-class {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  color: #64748b;
+  opacity: 0.75;
+}
+
+.day-upcoming {
+  background: rgba(56, 189, 248, 0.06);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: #38bdf8;
+}
+
 /* --- Notifications View --- */
 .notifications-header-row {
   display: flex;

@@ -1002,11 +1002,21 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                     attendanceData.days?.map((d) => (
                       <div
                         key={d.date}
-                        className={`calendar-day-box ${d.status === 'present' ? 'day-present' : d.status === 'absent' ? 'day-absent' : 'day-none'}`}
+                        className={`calendar-day-box ${
+                          d.status === 'present' 
+                            ? 'day-present' 
+                            : d.status === 'absent' 
+                            ? 'day-absent' 
+                            : d.status === 'non_class' 
+                            ? 'day-non-class' 
+                            : d.status === 'upcoming' 
+                            ? 'day-upcoming' 
+                            : 'day-none'
+                        }`}
                       >
                         <div className="day-number">{parseInt(d.date.slice(-2), 10)}</div>
                         <div className="day-status-label">
-                          {d.status === 'present' ? 'Present' : d.status === 'absent' ? 'Absent' : '—'}
+                          {d.status === 'present' ? 'Present' : d.status === 'absent' ? 'Absent' : d.status === 'non_class' ? 'Non-Class' : d.status === 'upcoming' ? 'Upcoming' : '—'}
                         </div>
                       </div>
                     ))

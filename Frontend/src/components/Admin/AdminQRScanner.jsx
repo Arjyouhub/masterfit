@@ -17,7 +17,31 @@ export default function AdminQRScanner({ apiBaseUrl, sessionToken, onSelectStude
   const [loadingSearch, setLoadingSearch] = useState(false);
 
   const html5QrCodeRef = useRef(null);
+  const fileInputRef = useRef(null);
   const scannerContainerId = 'admin-qr-canvas-area';
+
+  const handleFileScan = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setErrorMsg('');
+    try {
+      await stopScanner();
+      let scanner = html5QrCodeRef.current;
+      if (!scanner) {
+        scanner = new Html5Qrcode(scannerContainerId);
+        html5QrCodeRef.current = scanner;
+      }
+      const decodedText = await scanner.scanFile(file, false);
+      if (decodedText) {
+        handleQRIdentified(decodedText);
+      }
+    } catch (err) {
+      console.warn("File scan error:", err);
+      setErrorMsg('Could not detect QR code in this photo. Please hold closer to the ID card QR code and try again.');
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const startScanner = async () => {
     try {
@@ -156,6 +180,16 @@ export default function AdminQRScanner({ apiBaseUrl, sessionToken, onSelectStude
 
   return (
     <div className="admin-qr-container">
+      {/* Hidden file input for photo snap & upload */}
+      <input 
+        type="file" 
+        accept="image/*" 
+        capture="environment" 
+        ref={fileInputRef} 
+        onChange={handleFileScan} 
+        style={{ display: 'none' }} 
+      />
+
       {/* Header */}
       <div className="admin-qr-header">
         <div className="admin-qr-title">
@@ -193,13 +227,23 @@ export default function AdminQRScanner({ apiBaseUrl, sessionToken, onSelectStude
             <div className="admin-viewfinder-card">
               <div className="viewfinder-header">
                 <span>Align Student QR Code</span>
-                <button 
-                  type="button" 
-                  className={`torch-btn ${torchOn ? 'active' : ''}`}
-                  onClick={toggleTorch}
-                >
-                  <Zap size={14} /> {torchOn ? 'Torch ON' : 'Torch OFF'}
-                </button>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button 
+                    type="button" 
+                    className="torch-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Take Photo with Camera"
+                  >
+                    <Camera size={13} /> Snap Photo
+                  </button>
+                  <button 
+                    type="button" 
+                    className={`torch-btn ${torchOn ? 'active' : ''}`}
+                    onClick={toggleTorch}
+                  >
+                    <Zap size={13} /> {torchOn ? 'Torch ON' : 'Torch OFF'}
+                  </button>
+                </div>
               </div>
 
               <div className="viewfinder-screen">
@@ -296,10 +340,15 @@ export default function AdminQRScanner({ apiBaseUrl, sessionToken, onSelectStude
           ) : (
             <div className="empty-scan-state">
               <Camera size={40} color="#64748b" />
-              <h4>Camera Paused</h4>
-              <button className="qr-btn primary" onClick={startScanner}>
-                <RefreshCw size={15} /> Reopen Camera
-              </button>
+              <h4>Camera Paused or Unavailable</h4>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                <button className="qr-btn primary" onClick={startScanner}>
+                  <RefreshCw size={15} /> Reopen Camera
+                </button>
+                <button className="qr-btn accent" onClick={() => fileInputRef.current?.click()}>
+                  <Camera size={15} /> 📷 Snap / Upload QR Photo
+                </button>
+              </div>
             </div>
           )}
         </div>

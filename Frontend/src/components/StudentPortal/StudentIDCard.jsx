@@ -65,8 +65,20 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
   const displayId = student.uniqueStudentId || `MF-${bCode}-${String(rawId).padStart(4, '0')}`;
   
   // Instant QR URL:
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const qrTargetId = student.uniqueStudentId || rawId;
+  const getQrOrigin = () => {
+    if (typeof window === 'undefined') return '';
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const wifiIp = (typeof window !== 'undefined' && window.__MASTERFIT_WIFI_IP__) || '192.168.31.239';
+    // If viewing from laptop on localhost, use the machine's Wi-Fi IP so scanning with a mobile phone works directly!
+    if (isLocalhost && wifiIp) {
+      const port = window.location.port ? `:${window.location.port}` : ':5173';
+      return `http://${wifiIp}${port}`;
+    }
+    return window.location.origin;
+  };
+
+  const origin = getQrOrigin();
+  const qrTargetId = student.uniqueStudentId || displayId;
   const qrLoginUrl = `${origin}/#/student/qr-login/${qrTargetId}`;
 
   // Clean Batch Display Name

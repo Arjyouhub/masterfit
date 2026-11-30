@@ -290,11 +290,22 @@ const schedulesMatch = (s1, s2) => {
   return keys.every(k => d1[k] === d2[k]);
 };
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || (
-  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || /^192\.168\./.test(window.location.hostname) || /^10\./.test(window.location.hostname) || /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(window.location.hostname) || window.location.hostname.endsWith('.local')
-    ? `http://${window.location.hostname}:5000/api`
-    : 'https://masterfit-dfz7.onrender.com/api'
-);
+const API_BASE_URL = (() => {
+  const isLocalNetwork = (
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    /^192\.168\./.test(window.location.hostname) ||
+    /^10\./.test(window.location.hostname) ||
+    /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(window.location.hostname) ||
+    window.location.hostname.endsWith('.local')
+  );
+
+  // If running on local network / Wi-Fi or localhost, route to that exact host's backend port 5000
+  if (isLocalNetwork) {
+    return `http://${window.location.hostname}:5000/api`;
+  }
+  return import.meta.env.VITE_API_URL || 'https://masterfit-dfz7.onrender.com/api';
+})();
 
 // Global Fetch Interceptor to automatically append Authorization token
 const originalFetch = window.fetch;

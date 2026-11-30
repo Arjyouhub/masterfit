@@ -7523,6 +7523,39 @@ app.post('/api/admin/allocate-batch', authenticateSession, authorizeRoles('super
   }
 });
 
+// System Network Info (For phone testing and dynamic local Wi-Fi QR resolution)
+app.get('/api/system/network-info', (req, res) => {
+  try {
+    const nets = os.networkInterfaces();
+    let wifiIp = null;
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name]) {
+        if (net.family === 'IPv4' && !net.internal) {
+          wifiIp = net.address;
+          break;
+        }
+      }
+      if (wifiIp) break;
+    }
+    const finalIp = wifiIp || '192.168.31.239';
+    res.json({
+      success: true,
+      wifiIp: finalIp,
+      frontendPort: 5173,
+      backendPort: Number(PORT) || 5000,
+      phoneUrl: `http://${finalIp}:5173`,
+      apiUrl: `http://${finalIp}:${Number(PORT) || 5000}/api`
+    });
+  } catch (err) {
+    res.json({
+      success: false,
+      wifiIp: '192.168.31.239',
+      phoneUrl: 'http://192.168.31.239:5173',
+      apiUrl: 'http://192.168.31.239:5000/api'
+    });
+  }
+});
+
 // ==========================================
 // --- STUDENT PORTAL API ENDPOINTS ---
 // ==========================================
@@ -7583,15 +7616,33 @@ app.post('/api/student/qr-login', async (req, res) => {
 
     const cleanSid = String(targetStudentId).trim().toUpperCase();
     const formattedHyphenSid = cleanSid.replace(/^MF-?([A-Z]{3})-?(\d+)$/i, 'MF-$1-$2');
-    const cleanNumeric = Number(cleanSid.replace(/[^0-9]/g, ''));
+    const isMfId = /^MF/i.test(cleanSid);
+    const isPureDigits = /^\d+$/.test(cleanSid);
 
-    const studentDoc = await Student.findOne({
-      $or: [
-        { uniqueStudentId: cleanSid },
-        { uniqueStudentId: formattedHyphenSid },
-        ...(cleanNumeric && cleanNumeric < 10000000 ? [{ id: cleanNumeric }, { admissionNumber: String(cleanNumeric) }] : [])
-      ]
-    });
+    let studentDoc = null;
+
+    if (isMfId) {
+      // 1. If it's an official MF- ID (e.g. MF-KTY-0002 or MF-CHM-0092), ONLY match by uniqueStudentId!
+      // NEVER match by id or admissionNumber because the trailing sequence number is not the integer id!
+      studentDoc = await Student.findOne({
+        $or: [
+          { uniqueStudentId: cleanSid },
+          { uniqueStudentId: formattedHyphenSid },
+          { uniqueStudentId: new RegExp(`^${cleanSid.replace(/-/g, '[-]?')}$`, 'i') }
+        ]
+      });
+    } else if (isPureDigits) {
+      // 2. Only if input was pure numeric digits (e.g. 1042 or 42)
+      const cleanNumeric = Number(cleanSid);
+      studentDoc = await Student.findOne({
+        $or: [
+          { id: cleanNumeric },
+          { admissionNumber: String(cleanNumeric) }
+        ]
+      });
+    } else {
+      studentDoc = await Student.findOne({ uniqueStudentId: cleanSid });
+    }
 
     if (!studentDoc) {
       return res.status(404).json({ error: `Student ${cleanSid} was not found` });
@@ -7704,21 +7755,33 @@ app.post('/api/student/login', async (req, res) => {
     }
 
     const cleanSid = input.toUpperCase();
-    const cleanNumeric = Number(cleanSid.replace(/[^0-9]/g, ''));
+    const formattedHyphenSid = cleanSid.replace(/^MF-?([A-Z]{3})-?(\d+)$/i, 'MF-$1-$2');
+    const isMfId = /^MF/i.test(cleanSid);
+    const isPureDigits = /^\d+$/.test(cleanSid);
     const cleanDigits = input.replace(/[^0-9]/g, '');
     const cleanMobile = cleanDigits.length >= 10 ? cleanDigits.slice(-10) : '';
 
     let studentDoc = null;
 
-    // 1. Check by Unique Student ID or Numeric ID
-    const formattedHyphenSid = cleanSid.replace(/^MF-?([A-Z]{3})-?(\d+)$/i, 'MF-$1-$2');
-    studentDoc = await Student.findOne({
-      $or: [
-        { uniqueStudentId: cleanSid },
-        { uniqueStudentId: formattedHyphenSid },
-        ...(cleanNumeric && cleanNumeric < 10000000 ? [{ id: cleanNumeric }, { admissionNumber: String(cleanNumeric) }] : [])
-      ]
-    });
+    if (isMfId) {
+      // 1. If it's an official MF- ID (e.g. MF-KTY-0002 or MF-CHM-0092), ONLY match by uniqueStudentId!
+      studentDoc = await Student.findOne({
+        $or: [
+          { uniqueStudentId: cleanSid },
+          { uniqueStudentId: formattedHyphenSid },
+          { uniqueStudentId: new RegExp(`^${cleanSid.replace(/-/g, '[-]?')}$`, 'i') }
+        ]
+      });
+    } else if (isPureDigits && !cleanMobile) {
+      // 2. Check by Numeric Student ID (e.g. 1042 or 42)
+      const cleanNumeric = Number(cleanSid);
+      studentDoc = await Student.findOne({
+        $or: [
+          { id: cleanNumeric },
+          { admissionNumber: String(cleanNumeric) }
+        ]
+      });
+    }
 
     // 2. If not found and cleanMobile exists, check by mobile number in StudentAuth or Student
     if (!studentDoc && cleanMobile) {
@@ -7976,8 +8039,18 @@ app.post('/api/admin/students/:id/regenerate-qr', authenticateSession, async (re
 // 7. Admin - Revoke Student QR Code
 app.post('/api/admin/students/:id/revoke-qr', authenticateSession, async (req, res) => {
   try {
-    const sId = Number(req.params.id);
-    const studentDoc = await Student.findOne({ id: sId });
+    const rawId = req.params.id;
+    const numId = Number(rawId);
+    let studentDoc = null;
+    if (!isNaN(numId)) {
+      studentDoc = await Student.findOne({ id: numId });
+    }
+    if (!studentDoc) {
+      studentDoc = await Student.findOne({ uniqueStudentId: rawId });
+    }
+    if (!studentDoc && mongoose.isValidObjectId(rawId)) {
+      studentDoc = await Student.findById(rawId);
+    }
     if (!studentDoc) {
       return res.status(404).json({ error: 'Student record not found' });
     }
@@ -7987,7 +8060,7 @@ app.post('/api/admin/students/:id/revoke-qr', authenticateSession, async (req, r
 
     res.json({
       success: true,
-      message: `QR Code for student ${studentDoc.uniqueStudentId || sId} has been REVOKED.`
+      message: `QR Code for student ${studentDoc.uniqueStudentId || rawId} has been REVOKED.`
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -7997,8 +8070,18 @@ app.post('/api/admin/students/:id/revoke-qr', authenticateSession, async (req, r
 // 7b. Admin - Unrevoke / Restore Student QR Code
 app.post('/api/admin/students/:id/unrevoke-qr', authenticateSession, async (req, res) => {
   try {
-    const sId = Number(req.params.id);
-    const studentDoc = await Student.findOne({ id: sId });
+    const rawId = req.params.id;
+    const numId = Number(rawId);
+    let studentDoc = null;
+    if (!isNaN(numId)) {
+      studentDoc = await Student.findOne({ id: numId });
+    }
+    if (!studentDoc) {
+      studentDoc = await Student.findOne({ uniqueStudentId: rawId });
+    }
+    if (!studentDoc && mongoose.isValidObjectId(rawId)) {
+      studentDoc = await Student.findById(rawId);
+    }
     if (!studentDoc) {
       return res.status(404).json({ error: 'Student record not found' });
     }
@@ -8008,7 +8091,7 @@ app.post('/api/admin/students/:id/unrevoke-qr', authenticateSession, async (req,
 
     res.json({
       success: true,
-      message: `QR Code for student ${studentDoc.uniqueStudentId || sId} has been RESTORED (Active).`
+      message: `QR Code for student ${studentDoc.uniqueStudentId || rawId} has been RESTORED (Active).`
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -8290,7 +8373,7 @@ app.get('/api/admin/id-cards/list', authenticateSession, async (req, res) => {
       }
       return {
         id: dec.id,
-        uniqueStudentId: dec.uniqueStudentId || formatStudentId(dec.id),
+        uniqueStudentId: dec.uniqueStudentId || formatStudentId(dec.id, dec.branch),
         name: dec.name,
         photo: dec.photo || null,
         branch: dec.branch || 'Kuttiady',
@@ -8807,33 +8890,94 @@ app.get('/api/student/attendance', authenticateStudentSession, async (req, res) 
     const s = req.studentDoc;
     const month = req.query.month || new Date().toISOString().slice(0, 7);
 
+    // 1. Resolve student's batch schedule
+    let schedule = s.schedule || '';
+    if (!schedule && s.batch) {
+      const bObj = await Batch.findOne({
+        $or: [
+          { code: String(s.batch).toLowerCase().trim() },
+          { name: s.batch },
+          { batchName: s.batch }
+        ]
+      }).lean();
+      if (bObj && bObj.schedule) {
+        schedule = bObj.schedule;
+      }
+    }
+    const scheduledDaysMap = parseScheduleToDays(schedule || 'Mon-Sat');
+
+    // 2. Determine all dates for this month
+    const [yStr, mStr] = month.split('-');
+    const year = parseInt(yStr, 10);
+    const mNum = parseInt(mStr, 10);
+    const daysInMonth = new Date(year, mNum, 0).getDate();
+    const todayStr = new Date().toISOString().slice(0, 10);
+
     const attendances = await Attendance.find({ date: { $regex: `^${month}` } })
       .sort({ date: 1 })
       .lean();
 
-    let presentCount = 0;
-    let absentCount = 0;
-
-    const days = attendances.map(att => {
+    // Index attendance by date
+    const attMap = {};
+    attendances.forEach(att => {
       const plainRecords = att.records instanceof Map ? Object.fromEntries(att.records) : (att.records || {});
       const decryptedRecords = decryptAttendanceRecords(plainRecords);
-      const rec = decryptedRecords[String(s.id)] || decryptedRecords[s.id];
-      let status = 'none';
-      if (rec) {
-        const val = typeof rec === 'object' ? rec.status : rec;
-        if (val === 'present') {
-          status = 'present';
-          presentCount++;
-        } else if (val === 'absent') {
-          status = 'absent';
-          absentCount++;
+      const rec = decryptedRecords[String(s.id)] || decryptedRecords[s.id] || (s.uniqueStudentId && decryptedRecords[s.uniqueStudentId]);
+      if (rec !== undefined && rec !== null) {
+        const val = typeof rec === 'object' ? (rec.status || rec) : rec;
+        const normVal = String(val || '').toLowerCase().trim();
+        if (normVal === 'present' || normVal === 'p') {
+          attMap[att.date] = 'present';
+        } else if (normVal === 'absent' || normVal === 'a') {
+          attMap[att.date] = 'absent';
         }
       }
-      return {
-        date: att.date,
-        status
-      };
     });
+
+    const dayKeys = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    let presentCount = 0;
+    let absentCount = 0;
+    const days = [];
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dStr = `${year}-${String(mNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const dObj = new Date(year, mNum - 1, day);
+      const dayOfWeek = dayKeys[dObj.getDay()];
+      const isClassDay = !!scheduledDaysMap[dayOfWeek];
+
+      let status = 'none';
+      let statusLabel = '—';
+
+      if (attMap[dStr] === 'present') {
+        status = 'present';
+        statusLabel = 'Present';
+        presentCount++;
+      } else if (attMap[dStr] === 'absent') {
+        status = 'absent';
+        statusLabel = 'Absent';
+        absentCount++;
+      } else if (!isClassDay) {
+        status = 'non_class';
+        statusLabel = 'Non-Class Day';
+      } else {
+        if (dStr > todayStr) {
+          status = 'upcoming';
+          statusLabel = 'Upcoming';
+        } else {
+          status = 'non_class';
+          statusLabel = 'Non-Class Day';
+        }
+      }
+
+      days.push({
+        date: dStr,
+        dayNumber: day,
+        dayOfWeek,
+        isClassDay,
+        status,
+        statusLabel
+      });
+    }
 
     const totalClasses = presentCount + absentCount;
     const percentage = totalClasses > 0 ? Math.round((presentCount / totalClasses) * 100) : 100;
@@ -9202,8 +9346,20 @@ app.post('/api/admin/students/:id/toggle-login', authenticateSession, async (req
 
 app.use('/api/developer', developerRouter);
 
-app.listen(PORT, () => {
-  originalLog(`Server is running on port ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  originalLog(`Server is running on port ${PORT} (0.0.0.0 - all network interfaces)`);
+  try {
+    const os = require('os');
+    const nets = os.networkInterfaces();
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name]) {
+        if (net.family === 'IPv4' && !net.internal) {
+          originalLog(`  ➜ Wi-Fi / LAN Network: http://${net.address}:${PORT}/api`);
+        }
+      }
+    }
+  } catch (e) {}
+  originalLog(`  ➜ Localhost:           http://localhost:${PORT}/api`);
   migrateLegacyStudentIds().catch(e => console.warn('[Startup Migration Warning]:', e.message));
 });
 // Nodemon reload trigger 1
