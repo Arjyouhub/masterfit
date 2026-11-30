@@ -6908,10 +6908,10 @@ mark.search-highlight {
 .belt-showcase-panel {
   width: 100%;
   background: rgba(10, 15, 28, 0.78);
-  border: 1px solid var(--belt-border, rgba(255, 255, 255, 0.12));
+  border: 1px solid rgba(229, 9, 20, 0.3) !important;
   border-radius: 16px;
   padding: 1.25rem 1.4rem;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 24px -6px var(--belt-glow, rgba(0, 0, 0, 0.3));
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 24px -6px rgba(229, 9, 20, 0.25) !important;
   position: relative;
   overflow: hidden;
   backdrop-filter: blur(12px);
@@ -6920,8 +6920,8 @@ mark.search-highlight {
 }
 
 .belt-showcase-panel:hover {
-  border-color: var(--belt-primary, rgba(255, 255, 255, 0.25));
-  box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.6), 0 0 30px -4px var(--belt-glow, rgba(0, 0, 0, 0.45));
+  border-color: rgba(229, 9, 20, 0.5) !important;
+  box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.6), 0 0 30px -4px rgba(229, 9, 20, 0.4) !important;
 }
 
 .belt-showcase-top {
@@ -6948,6 +6948,9 @@ mark.search-highlight {
   justify-content: center;
   flex-shrink: 0;
   transition: transform 0.2s ease;
+  background: rgba(229, 9, 20, 0.12) !important;
+  border: 1px solid rgba(229, 9, 20, 0.35) !important;
+  box-shadow: 0 0 16px rgba(229, 9, 20, 0.25) !important;
 }
 
 .belt-showcase-panel:hover .belt-icon-emblem {
@@ -6980,9 +6983,9 @@ mark.search-highlight {
   font-weight: 800;
   padding: 0.2rem 0.6rem;
   border-radius: 8px;
-  background: rgba(225, 29, 72, 0.16);
-  color: #fb7185;
-  border: 1px solid rgba(225, 29, 72, 0.35);
+  background: rgba(229, 9, 20, 0.15) !important;
+  color: #ff4d4f !important;
+  border: 1px solid rgba(229, 9, 20, 0.35) !important;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -7019,14 +7022,14 @@ mark.search-highlight {
   gap: 0.4rem;
   padding: 0.32rem 0.8rem;
   border-radius: 999px;
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.28);
+  background: rgba(229, 9, 20, 0.08);
+  border: 1px solid rgba(229, 9, 20, 0.25);
   font-size: 0.78rem;
   color: #cbd5e1;
 }
 
 .belt-milestone-pill strong {
-  color: #60a5fa;
+  color: #ff6b6b;
 }
 
 .belt-verified-pill {
@@ -7042,7 +7045,7 @@ mark.search-highlight {
   font-weight: 600;
 }
 
-/* REAL STITCHED MARTIAL ARTS BELT GRAPHIC */
+/* REAL STITCHED MARTIAL ARTS BELT GRAPHIC - MODERN RED & BLACK */
 .martial-belt-graphic-container {
   margin: 0.85rem 0 1.15rem 0;
   width: 100%;
@@ -7059,7 +7062,12 @@ mark.search-highlight {
   justify-content: space-between;
   padding: 0 1.25rem;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #1c2230 0%, #0d1117 50%, #06090e 100%) !important;
+  border-top: 2px solid #e50914 !important;
+  border-bottom: 2px solid #e50914 !important;
+  border-left: 1px solid rgba(229, 9, 20, 0.4) !important;
+  border-right: 1px solid rgba(229, 9, 20, 0.4) !important;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.7), inset 0 2px 0 rgba(229, 9, 20, 0.5), inset 0 -2px 0 rgba(229, 9, 20, 0.5) !important;
   box-sizing: border-box;
 }
 
@@ -7074,10 +7082,10 @@ mark.search-highlight {
     180deg,
     transparent,
     transparent 5px,
-    rgba(0, 0, 0, 0.18) 5px,
-    rgba(0, 0, 0, 0.18) 6px,
-    rgba(255, 255, 255, 0.2) 6px,
-    rgba(255, 255, 255, 0.2) 7px
+    rgba(0, 0, 0, 0.25) 5px,
+    rgba(0, 0, 0, 0.25) 6px,
+    rgba(229, 9, 20, 0.2) 6px,
+    rgba(229, 9, 20, 0.2) 7px
   );
   pointer-events: none;
   opacity: 0.9;
@@ -7097,8 +7105,8 @@ mark.search-highlight {
   font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 1.5px;
-  color: rgba(255, 255, 255, 0.95);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 10px rgba(255, 255, 255, 0.3);
   text-transform: uppercase;
 }
 
@@ -7106,8 +7114,8 @@ mark.search-highlight {
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 2px;
-  color: #f8fafc;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  color: #ff4d4f;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 /* Rank sleeve on belt end */
@@ -7120,9 +7128,10 @@ mark.search-highlight {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-left: 2px solid rgba(255, 255, 255, 0.25);
-  border-right: 2px solid rgba(255, 255, 255, 0.25);
-  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
+  background: #080c14 !important;
+  border-left: 2px solid #e50914 !important;
+  border-right: 2px solid #e50914 !important;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.95);
   box-sizing: border-box;
 }
 
@@ -7137,6 +7146,7 @@ mark.search-highlight {
   width: 7px;
   height: 38px;
   border-radius: 2px;
+  background: #ffffff !important;
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.9), inset 0 0 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -7144,7 +7154,15 @@ mark.search-highlight {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #94a3b8;
+  color: #ff4d4f;
+}
+
+.belt-rank-text-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ff4d4f;
+  text-transform: uppercase;
 }
 
 /* Belt Metrics Footer Strip */
@@ -7178,10 +7196,36 @@ mark.search-highlight {
   color: #f8fafc;
 }
 
+.b-metric-val.belt-highlight-red {
+  color: #ff4d4f;
+}
+
+.b-metric.highlight-join-metric .join-val {
+  color: #ff6b6b;
+  font-weight: 800;
+}
+
 .b-metric-sep {
   width: 1px;
   height: 24px;
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* Hero Chip & Pill additions for Date of Join */
+.hero-chip.join-chip {
+  background: rgba(229, 9, 20, 0.12);
+  border-color: rgba(229, 9, 20, 0.35);
+  color: #fca5a5;
+}
+
+.hero-chip.join-chip strong {
+  color: #ffffff;
+}
+
+.p-pill.join-pill {
+  background: rgba(229, 9, 20, 0.12) !important;
+  border-color: rgba(229, 9, 20, 0.35) !important;
+  color: #fca5a5 !important;
 }
 
 /* --- Stats Row --- */
@@ -9871,6 +9915,14 @@ mark.search-highlight {
     gap: 0.65rem !important;
     padding-top: 0.75rem !important;
     text-align: left !important;
+  }
+
+  .b-metric.highlight-join-metric {
+    grid-column: span 2 !important;
+    background: rgba(229, 9, 20, 0.08) !important;
+    padding: 0.4rem 0.6rem !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(229, 9, 20, 0.25) !important;
   }
 
   .b-metric-sep {

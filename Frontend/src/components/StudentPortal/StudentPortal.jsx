@@ -524,10 +524,14 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                           <Copy size={12} />
                         )}
                       </button>
+                      <span className="hero-chip join-chip">
+                        <Calendar size={12} color="#ef4444" />
+                        <strong>Joined:</strong> {formatDisplayDate(student.joinDate || profileData?.student?.joinDate)}
+                      </span>
                       <span className="hero-chip"><MapPin size={12} /> {student.branch || 'Main Dojo'}</span>
                       <span className="hero-chip">🥋 {student.batchName || student.batch || 'Regular'}</span>
-                      <span className="hero-chip belt-chip" style={{ borderColor: beltData.accentBorder, color: beltData.textColor === '#0f172a' ? '#f8fafc' : beltData.primaryColor }}>
-                        <Award size={12} /> {beltData.name}
+                      <span className="hero-chip belt-chip" style={{ borderColor: 'rgba(229, 9, 20, 0.4)', color: '#f8fafc' }}>
+                        <Award size={12} color="#ef4444" /> {student.belt || beltData.name}
                       </span>
                     </div>
                   </div>
@@ -551,6 +555,7 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                   student={student} 
                   beltData={beltData} 
                   onOpenIdCard={() => setShowIdCardModal(true)} 
+                  formatDisplayDate={formatDisplayDate}
                 />
               </div>
 
@@ -1207,6 +1212,9 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                   <h2>{student.name}</h2>
                   <p className="student-id-tag">Student ID: {student.uniqueStudentId || `#${student.id}`}</p>
                   <div className="profile-badges-row">
+                    <span className="p-pill join-pill">
+                      <Calendar size={12} color="#ef4444" /> Joined: {formatDisplayDate(student.joinDate || profileData?.student?.joinDate)}
+                    </span>
                     <span className="p-pill">{student.branch || 'Main Dojo'} Branch</span>
                     <span className="p-pill">
                       {String(student.batchName || student.batch || 'General').toLowerCase().includes('batch')
@@ -1225,6 +1233,7 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                 student={student} 
                 beltData={beltData} 
                 onOpenIdCard={() => setShowIdCardModal(true)} 
+                formatDisplayDate={formatDisplayDate}
               />
 
               <div className="profile-modern-container">
@@ -1616,34 +1625,27 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
 }
 
 // Martial Arts Belt Showcase Sub-Component
-function MartialBeltShowcase({ student, beltData, onOpenIdCard }) {
+function MartialBeltShowcase({ student, beltData, onOpenIdCard, formatDisplayDate }) {
   if (!beltData) return null;
 
   return (
     <div 
       className="belt-showcase-panel"
       style={{
-        '--belt-glow': beltData.glowColor,
-        '--belt-border': beltData.accentBorder,
-        '--belt-primary': beltData.primaryColor
+        '--belt-glow': 'rgba(229, 9, 20, 0.35)',
+        '--belt-border': 'rgba(229, 9, 20, 0.3)',
+        '--belt-primary': '#e50914'
       }}
     >
       <div className="belt-showcase-top">
         <div className="belt-title-block">
-          <div 
-            className="belt-icon-emblem" 
-            style={{ 
-              background: beltData.badgeBg, 
-              border: `1px solid ${beltData.accentBorder}`,
-              boxShadow: `0 0 15px ${beltData.glowColor}`
-            }}
-          >
-            <Award size={22} style={{ color: beltData.textColor === '#0f172a' ? '#f8fafc' : beltData.primaryColor }} />
+          <div className="belt-icon-emblem">
+            <Award size={22} color="#e50914" />
           </div>
           <div className="belt-title-texts">
             <div className="belt-rank-title-row">
               <h3 className="belt-rank-main-name">
-                {beltData.name}
+                {student?.belt || beltData.name}
               </h3>
               <span className="belt-honor-badge">
                 {beltData.honor}
@@ -1659,8 +1661,8 @@ function MartialBeltShowcase({ student, beltData, onOpenIdCard }) {
 
         <div className="belt-top-right-badges">
           <div className="belt-milestone-pill" title="Next Belt Promotion Goal">
-            <Sparkles size={13} color="#60a5fa" />
-            <span>Next: <strong>{beltData.nextMilestone}</strong></span>
+            <Sparkles size={13} color="#e50914" />
+            <span>Next: <strong style={{ color: '#fca5a5' }}>{beltData.nextMilestone}</strong></span>
           </div>
           <div className="belt-verified-pill">
             <ShieldCheck size={14} color="#4ade80" />
@@ -1669,16 +1671,10 @@ function MartialBeltShowcase({ student, beltData, onOpenIdCard }) {
         </div>
       </div>
 
-      {/* Realistic Stitched Martial Arts Belt Graphic */}
+      {/* Realistic Stitched Martial Arts Belt Graphic - Modern Red & Black Design */}
       <div className="martial-belt-graphic-container">
-        <div 
-          className="martial-belt-strap"
-          style={{
-            background: `linear-gradient(180deg, ${beltData.primaryColor} 0%, ${beltData.secondaryColor} 100%)`,
-            boxShadow: `0 4px 20px ${beltData.glowColor}, inset 0 2px 2px rgba(255,255,255,0.35), inset 0 -2px 3px rgba(0,0,0,0.45)`
-          }}
-        >
-          {/* 8-line stitching overlay */}
+        <div className="martial-belt-strap">
+          {/* Stitched fabric overlay */}
           <div className="belt-stitch-overlay"></div>
 
           {/* Clean embroidered academy branding */}
@@ -1688,36 +1684,29 @@ function MartialBeltShowcase({ student, beltData, onOpenIdCard }) {
           </div>
 
           {/* Martial Arts Belt Rank Sleeve (Rank Bar) */}
-          <div 
-            className="belt-rank-bar" 
-            style={{ 
-              background: beltData.barColor,
-              borderColor: beltData.isBlackBelt ? '#dc2626' : 'rgba(255, 255, 255, 0.25)'
-            }}
-          >
+          <div className="belt-rank-bar">
             {beltData.stripes > 0 ? (
               <div className="belt-stripes-row">
                 {Array.from({ length: Math.min(beltData.stripes, 5) }).map((_, i) => (
                   <span 
                     key={i} 
                     className="belt-stripe-bar" 
-                    style={{ background: beltData.stripeColor }}
                     title={`Rank Stripe ${i + 1}`}
                   />
                 ))}
               </div>
             ) : (
-              <span className="belt-plain-kyu">KYU</span>
+              <span className="belt-rank-text-badge">{student?.belt ? student.belt.replace(/\s*Belt$/i, '').toUpperCase() : 'BELT'}</span>
             )}
           </div>
         </div>
       </div>
 
-      {/* Belt Details Footer Strip */}
+      {/* Belt Details Footer Strip - Includes Date of Join */}
       <div className="belt-showcase-metrics">
         <div className="b-metric">
           <span className="b-metric-label">CURRENT RANK</span>
-          <span className="b-metric-val" style={{ color: beltData.textColor === '#0f172a' ? '#f8fafc' : beltData.primaryColor }}>
+          <span className="b-metric-val belt-highlight-red">
             {student?.belt || 'White Belt'}
           </span>
         </div>
@@ -1726,6 +1715,13 @@ function MartialBeltShowcase({ student, beltData, onOpenIdCard }) {
           <span className="b-metric-label">STRIPES / GRADE</span>
           <span className="b-metric-val">
             {beltData.stripes > 0 ? `${beltData.stripes} Stripe(s) Active` : 'Base Grade'}
+          </span>
+        </div>
+        <div className="b-metric-sep"></div>
+        <div className="b-metric highlight-join-metric">
+          <span className="b-metric-label">DATE OF JOIN</span>
+          <span className="b-metric-val join-val">
+            {formatDisplayDate ? formatDisplayDate(student?.joinDate) : (student?.joinDate || 'Active')}
           </span>
         </div>
         <div className="b-metric-sep"></div>
@@ -1795,142 +1791,142 @@ export function getBeltData(beltRaw = '') {
       name: 'White Belt',
       levelName: 'Novice Grade (10th Kyu)',
       honor: 'FOUNDATION RANK',
-      primaryColor: '#f8fafc',
-      secondaryColor: '#cbd5e1',
-      textColor: '#0f172a',
-      glowColor: 'rgba(255, 255, 255, 0.45)',
-      accentBorder: 'rgba(255, 255, 255, 0.3)',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
+      textColor: '#ffffff',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
-      stripeColor: '#f8fafc',
+      stripeColor: '#ffffff',
       kanji: '白帯 · SHIRO OBI',
-      badgeBg: 'rgba(255, 255, 255, 0.12)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     yellow: {
       name: 'Yellow Belt',
       levelName: 'Beginner Grade (9th Kyu)',
-      honor: 'FIRST PROMOTION RANK',
-      primaryColor: '#facc15',
-      secondaryColor: '#ca8a04',
-      textColor: '#0f172a',
-      glowColor: 'rgba(250, 204, 21, 0.5)',
-      accentBorder: 'rgba(250, 204, 21, 0.35)',
+      honor: 'ACTIVE KYU GRADE',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
+      textColor: '#ffffff',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
-      stripeColor: '#fef08a',
+      stripeColor: '#ffffff',
       kanji: '黄帯 · KI OBI',
-      badgeBg: 'rgba(250, 204, 21, 0.15)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     orange: {
       name: 'Orange Belt',
       levelName: 'Novice Grade (8th Kyu)',
       honor: 'PROGRESSION RANK',
-      primaryColor: '#fb923c',
-      secondaryColor: '#ea580c',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
       textColor: '#ffffff',
-      glowColor: 'rgba(251, 146, 60, 0.5)',
-      accentBorder: 'rgba(251, 146, 60, 0.35)',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
-      stripeColor: '#ffedd5',
+      stripeColor: '#ffffff',
       kanji: '橙帯 · DAIDAI OBI',
-      badgeBg: 'rgba(251, 146, 60, 0.15)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     green: {
       name: 'Green Belt',
       levelName: 'Intermediate Grade (7th Kyu)',
       honor: 'INTERMEDIATE RANK',
-      primaryColor: '#22c55e',
-      secondaryColor: '#15803d',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
       textColor: '#ffffff',
-      glowColor: 'rgba(34, 197, 94, 0.5)',
-      accentBorder: 'rgba(34, 197, 94, 0.35)',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
-      stripeColor: '#dcfce7',
+      stripeColor: '#ffffff',
       kanji: '緑帯 · MIDORI OBI',
-      badgeBg: 'rgba(34, 197, 94, 0.15)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     blue: {
       name: 'Blue Belt',
       levelName: 'Intermediate Grade (6th Kyu)',
-      honor: 'ADVANCED INTERMEDIATE',
-      primaryColor: '#3b82f6',
-      secondaryColor: '#1d4ed8',
+      honor: 'ADVANCED RANK',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
       textColor: '#ffffff',
-      glowColor: 'rgba(59, 130, 246, 0.5)',
-      accentBorder: 'rgba(59, 130, 246, 0.35)',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
-      stripeColor: '#dbeafe',
+      stripeColor: '#ffffff',
       kanji: '青帯 · AO OBI',
-      badgeBg: 'rgba(59, 130, 246, 0.15)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     purple: {
       name: 'Purple Belt',
       levelName: 'Advanced Grade (5th Kyu)',
-      honor: 'SENIOR INTERMEDIATE',
-      primaryColor: '#a855f7',
-      secondaryColor: '#7e22ce',
+      honor: 'SENIOR GRADE',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
       textColor: '#ffffff',
-      glowColor: 'rgba(168, 85, 247, 0.5)',
-      accentBorder: 'rgba(168, 85, 247, 0.35)',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
-      stripeColor: '#f3e8ff',
+      stripeColor: '#ffffff',
       kanji: '紫帯 · MURASAKI OBI',
-      badgeBg: 'rgba(168, 85, 247, 0.15)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     brown: {
       name: stripes > 0 ? `Brown Belt (Grade ${stripes})` : 'Brown Belt',
       levelName: stripes === 1 ? '4th Kyu Senior' : stripes === 2 ? '3rd Kyu Senior' : stripes === 3 ? '2nd Kyu Senior' : stripes >= 4 ? '1st Kyu Pre-Black' : 'Senior Kyu Grade',
-      honor: 'SENIOR ADVANCED RANK',
-      primaryColor: '#854d0e',
-      secondaryColor: '#532709',
+      honor: 'ADVANCED SENIOR',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
       textColor: '#ffffff',
-      glowColor: 'rgba(133, 77, 14, 0.45)',
-      accentBorder: 'rgba(180, 83, 9, 0.35)',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
       stripeColor: '#ffffff',
       kanji: '茶帯 · CHA OBI',
-      badgeBg: 'rgba(133, 77, 14, 0.15)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     red: {
       name: stripes > 0 ? `Red Belt (Grade ${stripes})` : 'Red Belt',
       levelName: 'Senior Master Grade',
-      honor: 'EXECUTIVE SENIOR RANK',
-      primaryColor: '#ef4444',
+      honor: 'EXECUTIVE GRADE',
+      primaryColor: '#e50914',
       secondaryColor: '#991b1b',
       textColor: '#ffffff',
-      glowColor: 'rgba(239, 68, 68, 0.55)',
-      accentBorder: 'rgba(239, 68, 68, 0.4)',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
       stripeColor: '#fee2e2',
       kanji: '赤帯 · AKA OBI',
-      badgeBg: 'rgba(239, 68, 68, 0.18)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     },
     black: {
       name: stripes > 0 ? `Black Belt (${stripes}${stripes === 1 ? 'st' : stripes === 2 ? 'nd' : stripes === 3 ? 'rd' : 'th'} Dan)` : 'Black Belt (1st Dan)',
       levelName: stripes > 0 ? `${stripes} Dan Master Grade` : '1st Dan Yudansha',
       honor: 'MASTER DAN GRADE',
-      primaryColor: '#090d16',
-      secondaryColor: '#1e293b',
-      textColor: '#f8fafc',
-      glowColor: 'rgba(225, 29, 72, 0.45)',
-      accentBorder: 'rgba(225, 29, 72, 0.4)',
-      barColor: '#b91c1c',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
+      textColor: '#ffffff',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
+      barColor: '#0a0d14',
       stripeColor: '#ffffff',
       kanji: '黒帯 · KURO OBI',
-      badgeBg: 'rgba(225, 29, 72, 0.15)',
+      badgeBg: 'rgba(229, 9, 20, 0.15)',
       isBlackBelt: true
     },
     level: {
       name: raw || 'Level 1',
       levelName: 'Academy Fitness & Martial Level',
-      honor: 'OFFICIAL RANK LEVEL',
-      primaryColor: '#06b6d4',
-      secondaryColor: '#0e7490',
+      honor: 'OFFICIAL RANK',
+      primaryColor: '#e50914',
+      secondaryColor: '#991b1b',
       textColor: '#ffffff',
-      glowColor: 'rgba(6, 182, 212, 0.5)',
-      accentBorder: 'rgba(6, 182, 212, 0.35)',
+      glowColor: 'rgba(229, 9, 20, 0.45)',
+      accentBorder: 'rgba(229, 9, 20, 0.35)',
       barColor: '#0a0d14',
-      stripeColor: '#cffafe',
+      stripeColor: '#ffffff',
       kanji: '段位 · GRADE LEVEL',
-      badgeBg: 'rgba(6, 182, 212, 0.15)'
+      badgeBg: 'rgba(229, 9, 20, 0.15)'
     }
   };
 

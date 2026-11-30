@@ -619,7 +619,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         }
 
         .foot-nav-btn.staff-portal-btn:hover {
-          color: #facc15;
+          color: #ef4444;
         }
 
         /* Mobile Adjustments */
