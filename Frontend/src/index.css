@@ -6732,27 +6732,38 @@ mark.search-highlight {
 }
 
 .student-hero-card {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(20, 27, 45, 0.95), rgba(11, 15, 26, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
   padding: 1.5rem;
   display: flex;
-  align-items: center;
-  gap: 1.5rem;
+  flex-direction: column;
+  gap: 1.25rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.6), 0 0 30px -10px var(--belt-glow, rgba(0, 0, 0, 0.4));
   position: relative;
   overflow: hidden;
+  backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+
+.hero-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
 }
 
 .hero-avatar-wrap {
   position: relative;
-  width: 80px;
-  height: 80px;
-  border-radius: 20px;
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
   overflow: hidden;
   flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
 }
 
 .hero-avatar {
@@ -6764,79 +6775,413 @@ mark.search-highlight {
 .hero-avatar-fallback {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #e11d48, #be123c);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  font-size: 2.2rem;
   font-weight: 800;
   color: white;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
-.belt-tag {
+.hero-avatar-belt-tag {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
   height: 6px;
+  box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.4);
 }
 
-.hero-details {
+.hero-info-col {
   flex: 1;
+  min-width: 220px;
 }
 
 .hero-name-row {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .hero-name-row h2 {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   font-weight: 800;
   color: #ffffff;
   margin: 0;
+  letter-spacing: -0.3px;
 }
 
 .student-status-badge.active {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.2rem 0.6rem;
+  padding: 0.25rem 0.65rem;
   border-radius: 12px;
   background: rgba(34, 197, 94, 0.15);
   color: #4ade80;
   border: 1px solid rgba(34, 197, 94, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .hero-meta-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.6rem;
+  margin-top: 0.4rem;
 }
 
 .hero-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.38rem;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 0.28rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: #cbd5e1;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .hero-chip strong {
   color: #94a3b8;
+  font-weight: 700;
+}
+
+.hero-chip.copyable {
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hero-chip.copyable:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.hero-chip.belt-chip {
+  background: rgba(255, 255, 255, 0.04);
+  font-weight: 700;
+}
+
+.hero-action-col {
+  display: flex;
+  align-items: center;
+}
+
+.hero-idcard-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #0b0e15;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.hero-idcard-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.45);
+}
+
+.hero-idcard-btn:active {
+  transform: scale(0.97);
+}
+
+/* ========================================================
+   MARTIAL ARTS BELT SHOWCASE PANEL
+   ======================================================== */
+.belt-showcase-panel {
+  width: 100%;
+  background: rgba(10, 15, 28, 0.78);
+  border: 1px solid var(--belt-border, rgba(255, 255, 255, 0.12));
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 24px -6px var(--belt-glow, rgba(0, 0, 0, 0.3));
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.belt-showcase-panel:hover {
+  border-color: var(--belt-primary, rgba(255, 255, 255, 0.25));
+  box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.6), 0 0 30px -4px var(--belt-glow, rgba(0, 0, 0, 0.45));
+}
+
+.belt-showcase-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.belt-title-block {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.belt-icon-emblem {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.belt-showcase-panel:hover .belt-icon-emblem {
+  transform: scale(1.05);
+}
+
+.belt-title-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.belt-rank-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.belt-rank-main-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  margin: 0;
+}
+
+.belt-honor-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(234, 179, 8, 0.16);
+  color: #facc15;
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.belt-grade-subtext {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.kanji-text {
+  color: #cbd5e1;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.sub-dot {
+  color: #64748b;
+}
+
+.belt-top-right-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.belt-milestone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(234, 179, 8, 0.1);
+  border: 1px solid rgba(234, 179, 8, 0.25);
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.belt-milestone-pill strong {
+  color: #facc15;
+}
+
+.belt-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  font-size: 0.78rem;
+  color: #4ade80;
   font-weight: 600;
 }
 
-.hero-chip.belt {
-  background: rgba(255, 255, 255, 0.03);
+/* REAL STITCHED MARTIAL ARTS BELT GRAPHIC */
+.martial-belt-graphic-container {
+  margin: 0.85rem 0 1.15rem 0;
+  width: 100%;
+  position: relative;
+}
+
+.martial-belt-strap {
+  width: 100%;
+  height: 52px;
+  border-radius: 8px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-sizing: border-box;
+}
+
+/* 8-line stitching overlay */
+.belt-stitch-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent,
+    transparent 5px,
+    rgba(0, 0, 0, 0.18) 5px,
+    rgba(0, 0, 0, 0.18) 6px,
+    rgba(255, 255, 255, 0.2) 6px,
+    rgba(255, 255, 255, 0.2) 7px
+  );
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.belt-embroidery {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  user-select: none;
+}
+
+.embroidery-name {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(250, 204, 21, 0.4);
+  text-transform: uppercase;
+}
+
+.embroidery-kanji {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #fde047;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* Rank sleeve on belt end */
+.belt-rank-bar {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  min-width: 68px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 2px solid rgba(255, 255, 255, 0.25);
+  border-right: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.85);
+  box-sizing: border-box;
+}
+
+.belt-stripes-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.belt-stripe-bar {
+  width: 7px;
+  height: 38px;
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.95), inset 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+.belt-plain-kyu {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #94a3b8;
+}
+
+/* Belt Metrics Footer Strip */
+.belt-showcase-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+
+.b-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.b-metric-label {
+  font-size: 0.68rem;
   font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.b-metric-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.b-metric-sep {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 /* --- Stats Row --- */
@@ -6887,6 +7232,83 @@ mark.search-highlight {
 .stat-icon.att { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .stat-icon.fee { background: rgba(225, 29, 72, 0.15); color: #fb7185; }
 .stat-icon.action { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+
+.stat-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-icon-wrap.att { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+.stat-icon-wrap.fee { background: rgba(225, 29, 72, 0.15); color: #fb7185; }
+.stat-icon-wrap.action { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+
+.stat-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+}
+
+.stat-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.green-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+}
+
+.red-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+
+.dues-badge.cleared {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.dues-badge.pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fb7185;
+}
+
+.stat-click-hint {
+  font-size: 0.74rem;
+  color: #64748b;
+  margin-left: auto;
+  font-weight: 600;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.student-stat-card:hover .stat-click-hint {
+  color: #94a3b8;
+  transform: translateX(2px);
+}
 
 .stat-main-number {
   font-size: 1.85rem;
@@ -9330,11 +9752,17 @@ mark.search-highlight {
   .student-hero-card {
     flex-direction: column !important;
     text-align: center !important;
-    padding: 1.25rem 1rem !important;
+    padding: 1.25rem 0.95rem !important;
     gap: 1rem !important;
     border-radius: 18px !important;
     background: linear-gradient(145deg, #131b2e, #0c111e) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .hero-profile-row {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 0.85rem !important;
   }
 
   .hero-avatar-wrap {
@@ -9349,6 +9777,10 @@ mark.search-highlight {
     font-size: 1.8rem !important;
   }
 
+  .hero-info-col {
+    width: 100% !important;
+  }
+
   .hero-name-row {
     flex-direction: column !important;
     gap: 0.35rem !important;
@@ -9357,23 +9789,97 @@ mark.search-highlight {
   }
 
   .hero-name-row h2 {
-    font-size: 1.25rem !important;
+    font-size: 1.3rem !important;
   }
 
-  .hero-meta-grid {
-    grid-template-columns: 1fr 1fr !important;
-    gap: 0.45rem !important;
-    font-size: 0.78rem !important;
-    text-align: left !important;
-    margin-top: 0.6rem !important;
-    background: rgba(15, 23, 42, 0.6) !important;
-    padding: 0.65rem !important;
+  .hero-meta-chips {
+    justify-content: center !important;
+    gap: 0.4rem !important;
+  }
+
+  .hero-action-col {
+    width: 100% !important;
+    margin-top: 0.35rem !important;
+  }
+
+  .hero-idcard-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    font-size: 0.88rem !important;
     border-radius: 12px !important;
+  }
+
+  /* Mobile Belt Showcase Panel */
+  .belt-showcase-panel {
+    padding: 1rem 0.85rem !important;
+    border-radius: 14px !important;
+    margin-top: 0.65rem !important;
+  }
+
+  .belt-showcase-top {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  .belt-title-block {
+    width: 100% !important;
+    gap: 0.75rem !important;
+    text-align: left !important;
+  }
+
+  .belt-rank-main-name {
+    font-size: 1.1rem !important;
+  }
+
+  .belt-top-right-badges {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    gap: 0.5rem !important;
+    flex-wrap: wrap !important;
+  }
+
+  .martial-belt-strap {
+    height: 44px !important;
+    padding: 0 0.85rem !important;
+    border-radius: 6px !important;
+  }
+
+  .embroidery-name {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.8px !important;
+  }
+
+  .embroidery-kanji {
+    display: none !important;
+  }
+
+  .belt-rank-bar {
+    min-width: 52px !important;
+    padding: 0 6px !important;
+  }
+
+  .belt-stripe-bar {
+    width: 5px !important;
+    height: 32px !important;
+  }
+
+  .belt-showcase-metrics {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.65rem !important;
+    padding-top: 0.75rem !important;
+    text-align: left !important;
+  }
+
+  .b-metric-sep {
+    display: none !important;
   }
 
   .student-stats-row {
     grid-template-columns: 1fr !important;
-    gap: 0.65rem !important;
+    gap: 0.75rem !important;
   }
 
   .student-stat-card {

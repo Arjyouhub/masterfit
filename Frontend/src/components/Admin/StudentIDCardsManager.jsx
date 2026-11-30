@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   CreditCard, Search, Filter, Printer, Download, RefreshCw, ShieldAlert, ShieldCheck,
   CheckCircle, Clock, Eye, AlertCircle, Sparkles, Check, ChevronDown, CheckSquare, Square,
-  RotateCcw, Wifi, Copy
+  RotateCcw, Wifi, Copy, X
 } from 'lucide-react';
 import StudentIDCard from '../StudentPortal/StudentIDCard.jsx';
 
@@ -13,6 +13,7 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
   const [successMsg, setSuccessMsg] = useState('');
   const [wifiIp, setWifiIp] = useState('192.168.31.239');
   const [wifiCopied, setWifiCopied] = useState(false);
+  const [hideWifiBanner, setHideWifiBanner] = useState(false);
 
   // Filters
   const [selectedBranch, setSelectedBranch] = useState(userBranch || 'All');
@@ -285,7 +286,7 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
       </div>
 
       {/* Local Wi-Fi Mobile Testing Banner - Only shown in local development, completely hidden in live production */}
-      {isLocalNetwork && (
+      {!hideWifiBanner && isLocalNetwork && (
         <div className="id-wifi-banner">
           <div className="id-wifi-banner-content">
             <div className="wifi-info-left">
@@ -294,20 +295,39 @@ export default function StudentIDCardsManager({ apiBaseUrl, sessionToken, userRo
               <span className="wifi-desc">Connect phone to same Wi-Fi & open:</span>
               <code className="wifi-link">http://{wifiIp}:5173</code>
             </div>
-            <button 
-              type="button" 
-              className="copy-wifi-btn"
-              onClick={() => {
-                if (navigator.clipboard) {
-                  navigator.clipboard.writeText(`http://${wifiIp}:5173`);
-                  setWifiCopied(true);
-                  setTimeout(() => setWifiCopied(false), 2500);
-                }
-              }}
-            >
-              {wifiCopied ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
-              <span>{wifiCopied ? 'Copied!' : 'Copy Mobile URL'}</span>
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button 
+                type="button" 
+                className="copy-wifi-btn"
+                onClick={() => {
+                  if (navigator.clipboard) {
+                    navigator.clipboard.writeText(`http://${wifiIp}:5173`);
+                    setWifiCopied(true);
+                    setTimeout(() => setWifiCopied(false), 2500);
+                  }
+                }}
+              >
+                {wifiCopied ? <Check size={14} color="#22c55e" /> : <Copy size={14} />}
+                <span>{wifiCopied ? 'Copied!' : 'Copy Mobile URL'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setHideWifiBanner(true)}
+                title="Dismiss Banner"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#94a3b8',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  borderRadius: '4px'
+                }}
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
         </div>
       )}
