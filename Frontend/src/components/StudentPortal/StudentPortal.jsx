@@ -1673,8 +1673,6 @@ function MartialBeltShowcase({ student, beltData, onOpenIdCard, formatDisplayDat
             </div>
             <div className="belt-grade-subtext">
               <span>{beltData.levelName}</span>
-              <span className="sub-dot">•</span>
-              <span className="kanji-text">{beltData.kanji}</span>
             </div>
           </div>
         </div>
@@ -1715,15 +1713,6 @@ function MartialBeltShowcase({ student, beltData, onOpenIdCard, formatDisplayDat
               }}
             >
               MASTERFIT MARTIAL ARTS ACADEMY
-            </span>
-            <span 
-              className="embroidery-kanji"
-              style={{
-                color: beltData.kanjiColor,
-                textShadow: beltData.embroideryShadow
-              }}
-            >
-              空手道 · 武道
             </span>
           </div>
 
