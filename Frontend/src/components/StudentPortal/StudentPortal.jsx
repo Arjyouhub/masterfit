@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  LayoutDashboard, CreditCard, CalendarCheck, History, Bell, User, LogOut,
+  LayoutDashboard, CreditCard, CalendarCheck, Bell, User, LogOut,
   CheckCircle2, Clock, AlertTriangle, XCircle, ChevronRight, UploadCloud,
   FileText, ArrowRight, Shield, Award, MapPin, Calendar, Smartphone, RefreshCw,
   ExternalLink, Eye, ChevronLeft, AlertCircle, Sparkles, Check, Copy, Users, ShieldCheck, Share2, Printer
@@ -353,13 +353,6 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
             )}
           </button>
           <button
-            className={`nav-item ${currentTab === 'payments' ? 'active' : ''}`}
-            onClick={() => setCurrentTab('payments')}
-          >
-            <History size={20} />
-            <span>Payment History</span>
-          </button>
-          <button
             className={`nav-item ${currentTab === 'attendance' ? 'active' : ''}`}
             onClick={() => setCurrentTab('attendance')}
           >
@@ -646,7 +639,7 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                 <div className="student-content-panel">
                   <div className="panel-header">
                     <h3>Recent Payment Activities</h3>
-                    <button onClick={() => setCurrentTab('payments')} className="panel-link">
+                    <button onClick={() => setCurrentTab('fees')} className="panel-link">
                       View All <ChevronRight size={14} />
                     </button>
                   </div>
@@ -905,148 +898,6 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
                   )}
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* TAB: PAYMENTS (HISTORY & PROOF) */}
-          {currentTab === 'payments' && (
-            <div className="student-payments-view">
-              <div className="payments-header-row">
-                <div>
-                  <h2>Payment Submissions & Receipts</h2>
-                  <p>Track all digital receipts, approved payments, and submitted proof screenshots</p>
-                </div>
-                <button onClick={() => handleOpenPayModal()} className="student-btn primary">
-                  <UploadCloud size={18} />
-                  <span>Submit New Payment Proof</span>
-                </button>
-              </div>
-
-              {/* Submissions List */}
-              <div className="submissions-grid">
-                {paymentHistory.submissions?.length === 0 && paymentHistory.officialPayments?.length === 0 ? (
-                  <div className="empty-card">
-                    <History size={40} />
-                    <p>No payment submissions recorded yet.</p>
-                  </div>
-                ) : (
-                  paymentHistory.submissions?.map((sub) => (
-                    <div key={sub._id || sub.submissionId} className="payment-record-card">
-                      <div className="record-header">
-                        <div className="record-title-group">
-                          <span className="record-id">{sub.submissionId}</span>
-                          <span className="record-date">{sub.paymentDate}</span>
-                        </div>
-                        <span className={`status-pill ${getStatusClass(sub.status)}`}>
-                          {sub.status}
-                        </span>
-                      </div>
-
-                      <div className="record-body">
-                        <div className="record-amount-strip">
-                          <span className="amt-label">Amount Paid</span>
-                          <span className="amt-val">₹{sub.totalAmount?.toLocaleString('en-IN')}</span>
-                        </div>
-
-                        <div className="record-info-grid">
-                          <div><strong>Method:</strong> {sub.paymentMethod}</div>
-                          <div><strong>UTR / Ref:</strong> {sub.transactionId || 'N/A'}</div>
-                          <div><strong>Submitted:</strong> {new Date(sub.submittedAt).toLocaleDateString()}</div>
-                          <div>
-                            <strong>Covered Months:</strong>{' '}
-                            {sub.feeAllocations?.map(a => a.feeMonth).join(', ')}
-                          </div>
-                        </div>
-
-                        {sub.status === 'REJECTED' && sub.rejectionReason && (
-                          <div className="rejection-box">
-                            <AlertTriangle size={16} />
-                            <span><strong>Rejection Reason:</strong> {sub.rejectionReason}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="record-footer" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        {sub.proofImage ? (
-                          <button
-                            onClick={() => setViewProofModal(sub)}
-                            className="view-proof-btn"
-                          >
-                            <Eye size={15} />
-                            <span>View Submitted Proof</span>
-                          </button>
-                        ) : (
-                          <span className="no-proof-txt">No image attached</span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleShareSubmissionSlip(sub)}
-                          className="view-proof-btn"
-                          style={{ background: 'rgba(37, 211, 102, 0.15)', borderColor: 'rgba(37, 211, 102, 0.3)', color: '#25D366' }}
-                        >
-                          <Share2 size={15} />
-                          <span>Share Details</span>
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {paymentHistory.officialPayments && paymentHistory.officialPayments.length > 0 && (
-                <div style={{ marginTop: '2.5rem' }}>
-                  <div style={{ marginBottom: '1rem' }}>
-                    <h3 style={{ fontSize: '1.25rem', color: '#fff', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <FileText size={20} color="#FFD700" /> Official Fee Receipts
-                    </h3>
-                    <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', margin: '4px 0 0' }}>
-                      Approved and finalized payment receipts issued by the academy
-                    </p>
-                  </div>
-
-                  <div className="submissions-grid">
-                    {paymentHistory.officialPayments.map(p => (
-                      <div key={p._id || p.receiptNumber} className="payment-record-card" style={{ borderLeft: '4px solid #51CF66' }}>
-                        <div className="record-header">
-                          <div className="record-title-group">
-                            <span className="record-id" style={{ color: '#FFD700', fontFamily: 'monospace' }}>{p.receiptNumber}</span>
-                            <span className="record-date">{p.paymentDate}</span>
-                          </div>
-                          <span className="status-pill status-approved">
-                            PAID ✓
-                          </span>
-                        </div>
-
-                        <div className="record-body">
-                          <div className="record-amount-strip">
-                            <span className="amt-label">Total Amount Paid</span>
-                            <span className="amt-val" style={{ color: '#51CF66' }}>₹{p.amountPaid?.toLocaleString('en-IN')}</span>
-                          </div>
-
-                          <div className="record-info-grid">
-                            <div><strong>Fee Month:</strong> {p.feeMonth}</div>
-                            <div><strong>Payment Mode:</strong> {p.paymentMethod || 'Cash'}</div>
-                            <div><strong>Collected By:</strong> {p.collectedBy || 'Admin'}</div>
-                            {p.transactionRef && <div><strong>UTR / Ref:</strong> {p.transactionRef}</div>}
-                          </div>
-                        </div>
-
-                        <div className="record-footer">
-                          <button
-                            type="button"
-                            onClick={() => handleShareOfficialPayment(p)}
-                            className="view-proof-btn"
-                            style={{ background: '#25D366', color: '#fff', border: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                          >
-                            <Share2 size={15} />
-                            <span>Share Receipt via WhatsApp</span>
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
@@ -1404,13 +1255,6 @@ _Masterfit Academy Student Portal Verification_ 🙏`;
           <CreditCard size={20} />
           <span>Fees</span>
           {feeData.summary?.pendingMonthsCount > 0 && <span className="b-dot"></span>}
-        </button>
-        <button
-          className={`b-nav-item ${currentTab === 'payments' ? 'active' : ''}`}
-          onClick={() => setCurrentTab('payments')}
-        >
-          <History size={20} />
-          <span>History</span>
         </button>
         <button
           className={`b-nav-item ${currentTab === 'attendance' ? 'active' : ''}`}
