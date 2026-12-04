@@ -1,125 +1,264 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Html5Qrcode } from 'html5-qrcode';
+import jsQR from 'jsqr';
 import { 
-  Camera, X, AlertCircle, RefreshCw, Zap, Upload, ArrowRight, 
-  CameraOff, Smartphone, CheckCircle2 
+  Camera, X, Zap, ArrowRight, CameraOff
 } from 'lucide-react';
 
 export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan MASTERFIT ID Card" }) {
   const [cameraError, setCameraError] = useState('');
-  const [scanning, setScanning] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
+  const [torchSupported, setTorchSupported] = useState(false);
   const [processingFile, setProcessingFile] = useState(false);
   const [manualIdInput, setManualIdInput] = useState('');
-  const [isInsecureOrigin, setIsInsecureOrigin] = useState(false);
 
-  const html5QrCodeRef = useRef(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+  const rafRef = useRef(null);
   const fileInputRef = useRef(null);
-  const galleryInputRef = useRef(null);
-  const scannerContainerId = 'reader-qr-canvas-container';
+  const hasScannedRef = useRef(false);
+  const barcodeDetectorRef = useRef(null);
 
-  useEffect(() => {
-    // Check if running on an insecure HTTP context (e.g. http://192.168.x.x on mobile)
-    const isSecure = typeof window !== 'undefined' && (
-      window.isSecureContext || 
-      window.location.hostname === 'localhost' || 
-      window.location.hostname === '127.0.0.1'
-    );
-    if (!isSecure) {
-      setIsInsecureOrigin(true);
+  const stopCamera = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     }
-  }, []);
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch (_) {}
+      });
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
+    hasScannedRef.current = false;
 
-    const startScanner = async () => {
+    if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+      try {
+        barcodeDetectorRef.current = new window.BarcodeDetector({ formats: ['qr_code'] });
+      } catch (_) {
+        barcodeDetectorRef.current = null;
+      }
+    }
+
+    const startCamera = async () => {
       try {
         setCameraError('');
-        setScanning(true);
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Camera API not supported in this browser or insecure HTTP context.');
+        }
 
-        const html5QrCode = new Html5Qrcode(scannerContainerId);
-        html5QrCodeRef.current = html5QrCode;
-
-        const config = {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1.0
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
         };
 
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          config,
-          (decodedText) => {
-            if (isMounted) {
-              stopAndCleanUp().then(() => {
-                onScanSuccess(decodedText);
-              });
-            }
-          },
-          () => {} // Frame scan failure (expected on empty frames, ignore)
-        );
-      } catch (err) {
-        console.warn("Camera scanner start error:", err);
-        if (isMounted) {
-          const errStr = String(err?.message || err || '');
-          let friendlyMsg = 'Camera access was declined or is unavailable on this device.';
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (_) {
+          // Fallback to any available camera
+          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        }
 
-          if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-            friendlyMsg = 'Mobile browsers block live camera on HTTP local network addresses. Please use the "Take Photo with Camera" button below to snap your ID card QR code directly!';
-          } else if (errStr.includes('NotAllowedError') || errStr.includes('Permission')) {
-            friendlyMsg = 'Camera permission was declined in your browser. Please tap the "Take Photo with Camera" button below or allow camera in site settings.';
-          } else if (errStr.includes('NotFoundError') || errStr.includes('DevicesNotFoundError')) {
-            friendlyMsg = 'No camera device found on this machine. You can take/upload a photo of the QR code or enter your ID below.';
+        if (!isMounted) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+
+        streamRef.current = stream;
+
+        const videoTrack = stream.getVideoTracks()[0];
+        if (videoTrack) {
+          const caps = typeof videoTrack.getCapabilities === 'function' ? videoTrack.getCapabilities() : {};
+          if (caps.torch) setTorchSupported(true);
+          if (caps.focusMode && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+            try {
+              await videoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+            } catch (_) {}
+          }
+        }
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.setAttribute('playsinline', 'true');
+          await videoRef.current.play();
+        }
+
+        let lastScanTime = 0;
+        let detecting = false;
+
+        const scanFrame = async (timestamp) => {
+          if (!isMounted || hasScannedRef.current) return;
+
+          const video = videoRef.current;
+          if (video && video.readyState >= 2 && video.videoWidth > 0 && timestamp - lastScanTime >= 70 && !detecting) {
+            lastScanTime = timestamp;
+            detecting = true;
+
+            try {
+              let decodedText = null;
+
+              // 1. Try native hardware-accelerated BarcodeDetector if available
+              if (barcodeDetectorRef.current) {
+                try {
+                  const codes = await barcodeDetectorRef.current.detect(video);
+                  if (codes && codes.length > 0 && codes[0].rawValue) {
+                    decodedText = codes[0].rawValue;
+                  }
+                } catch (_) {}
+              }
+
+              // 2. Fallback / parallel jsQR decode on canvas
+              if (!decodedText) {
+                const canvas = canvasRef.current || document.createElement('canvas');
+                canvasRef.current = canvas;
+
+                // Scale down to max 720px wide for fast, accurate jsQR scanning
+                const scale = Math.min(1, 720 / video.videoWidth);
+                const w = Math.max(1, Math.round(video.videoWidth * scale));
+                const h = Math.max(1, Math.round(video.videoHeight * scale));
+
+                if (canvas.width !== w || canvas.height !== h) {
+                  canvas.width = w;
+                  canvas.height = h;
+                }
+
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(video, 0, 0, w, h);
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const qr = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+                if (qr && qr.data) {
+                  decodedText = qr.data;
+                }
+              }
+
+              if (decodedText && isMounted && !hasScannedRef.current) {
+                hasScannedRef.current = true;
+                stopCamera();
+                onScanSuccess(decodedText);
+                return;
+              }
+            } finally {
+              detecting = false;
+            }
           }
 
-          setCameraError(friendlyMsg);
-          setScanning(false);
+          if (isMounted && !hasScannedRef.current) {
+            rafRef.current = requestAnimationFrame(scanFrame);
+          }
+        };
+
+        rafRef.current = requestAnimationFrame(scanFrame);
+      } catch (err) {
+        console.warn("Camera scanner start error:", err);
+        if (!isMounted) return;
+
+        const errStr = String(err?.message || err || '');
+        let friendlyMsg = 'Camera access was declined or is unavailable on this device.';
+
+        if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+          friendlyMsg = 'Mobile browsers block live camera on HTTP addresses. Please tap "Take Photo of ID Card QR" below to scan directly with your camera!';
+        } else if (errStr.includes('NotAllowedError') || errStr.includes('Permission')) {
+          friendlyMsg = 'Camera permission was declined in your browser. Please tap "Take Photo of ID Card QR" below or allow camera in site settings.';
+        } else if (errStr.includes('NotFoundError') || errStr.includes('DevicesNotFoundError')) {
+          friendlyMsg = 'No live camera detected. You can take a photo of the QR code or enter your Student ID below.';
         }
+
+        setCameraError(friendlyMsg);
       }
     };
 
-    const stopAndCleanUp = async () => {
-      if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
-        try {
-          await html5QrCodeRef.current.stop();
-        } catch (e) {
-          console.warn("Camera stop error:", e);
-        }
-      }
-    };
-
-    startScanner();
+    startCamera();
 
     return () => {
       isMounted = false;
-      stopAndCleanUp();
+      stopCamera();
     };
   }, []);
 
-  const handleClose = async () => {
-    if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
-      try {
-        await html5QrCodeRef.current.stop();
-      } catch (e) {}
-    }
+  const handleClose = () => {
+    stopCamera();
     onClose();
   };
 
   const toggleTorch = async () => {
-    if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
-      try {
-        await html5QrCodeRef.current.applyVideoConstraints({
-          advanced: [{ torch: !torchOn }]
-        });
-        setTorchOn(!torchOn);
-      } catch (e) {
-        console.warn("Torch not supported on this device:", e);
-      }
+    const track = streamRef.current?.getVideoTracks?.()[0];
+    if (!track) return;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: !torchOn }] });
+      setTorchOn(!torchOn);
+    } catch (e) {
+      console.warn("Torch not supported on this device:", e);
     }
   };
 
-  // Scan QR Code from Photo (Camera Snap or Upload)
+  // Decode QR from captured camera photo using BarcodeDetector + jsQR (full + center-crop)
+  const scanImageFileReliably = async (file) => {
+    const bitmap = await createImageBitmap(file);
+
+    try {
+      // 1. Native BarcodeDetector on full bitmap
+      if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+        try {
+          const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+          const codes = await detector.detect(bitmap);
+          if (codes && codes.length > 0 && codes[0].rawValue) {
+            return codes[0].rawValue;
+          }
+        } catch (_) {}
+      }
+
+      // 2. jsQR on downscaled full image (max 1200px)
+      const maxDim = 1200;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0, w, h);
+
+      const fullData = ctx.getImageData(0, 0, w, h);
+      const fullQr = jsQR(fullData.data, w, h, { inversionAttempts: 'attemptBoth' });
+      if (fullQr && fullQr.data) return fullQr.data;
+
+      // 3. jsQR on 60% center crop (helps when QR is small in center of camera photo)
+      const cropSize = Math.round(Math.min(bitmap.width, bitmap.height) * 0.6);
+      const sx = Math.max(0, Math.round((bitmap.width - cropSize) / 2));
+      const sy = Math.max(0, Math.round((bitmap.height - cropSize) / 2));
+
+      const cropCanvas = document.createElement('canvas');
+      cropCanvas.width = 900;
+      cropCanvas.height = 900;
+      const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
+      cropCtx.drawImage(bitmap, sx, sy, cropSize, cropSize, 0, 0, 900, 900);
+
+      const cropData = cropCtx.getImageData(0, 0, 900, 900);
+      const cropQr = jsQR(cropData.data, 900, 900, { inversionAttempts: 'attemptBoth' });
+      if (cropQr && cropQr.data) return cropQr.data;
+
+      return null;
+    } finally {
+      bitmap.close?.();
+    }
+  };
+
+  // Scan QR Code from Camera Photo
   const handleFileScan = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -128,32 +267,19 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
     setCameraError('');
 
     try {
-      // Stop live camera if running
-      if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
-        try {
-          await html5QrCodeRef.current.stop();
-        } catch (err) {}
-      }
-
-      let scanner = html5QrCodeRef.current;
-      if (!scanner) {
-        scanner = new Html5Qrcode(scannerContainerId);
-        html5QrCodeRef.current = scanner;
-      }
-
-      const decodedText = await scanner.scanFile(file, false);
+      stopCamera();
+      const decodedText = await scanImageFileReliably(file);
       if (decodedText) {
         onScanSuccess(decodedText);
       } else {
         throw new Error('No QR code detected in this photo.');
       }
     } catch (err) {
-      console.warn("File QR scan error:", err);
-      setCameraError('Could not detect a clear QR code in this photo. Please hold your camera closer to the MASTERFIT ID Card QR code with good lighting and snap again.');
+      console.warn("Camera photo QR scan error:", err);
+      setCameraError('Could not detect a clear QR code in this photo. Please hold your camera closer to the MASTERFIT ID Card QR code with good lighting and try again.');
     } finally {
       setProcessingFile(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
-      if (galleryInputRef.current) galleryInputRef.current.value = '';
     }
   };
 
@@ -169,19 +295,12 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
 
   return (
     <div className="qr-modal-backdrop">
-      {/* Hidden File Inputs for native mobile camera shutter & gallery */}
+      {/* Hidden File Input for native mobile camera shutter ONLY (no gallery upload) */}
       <input 
         type="file" 
         accept="image/*" 
         capture="environment" 
         ref={fileInputRef} 
-        onChange={handleFileScan} 
-        style={{ display: 'none' }} 
-      />
-      <input 
-        type="file" 
-        accept="image/*" 
-        ref={galleryInputRef} 
         onChange={handleFileScan} 
         style={{ display: 'none' }} 
       />
@@ -198,12 +317,18 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
         </div>
 
         <div className="qr-modal-body">
-          {/* Always mount reader container in DOM so scanFile has a target element */}
+          {/* Live Native Video Viewfinder */}
           <div 
             className="camera-viewfinder-wrapper"
             style={{ display: cameraError ? 'none' : 'block' }}
           >
-            <div id={scannerContainerId} className="camera-feed-area"></div>
+            <video 
+              ref={videoRef} 
+              className="camera-feed-video" 
+              playsInline 
+              muted 
+              autoPlay 
+            />
             <div className="viewfinder-overlay">
               <div className="scan-corner top-left"></div>
               <div className="scan-corner top-right"></div>
@@ -222,7 +347,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
               <h4>Live Camera Access Unavailable</h4>
               <p className="camera-error-msg">{cameraError}</p>
 
-              {/* Shutter photo action */}
+              {/* Shutter photo action (Camera only, no upload or retry button) */}
               <div className="fallback-scan-actions">
                 <button 
                   type="button" 
@@ -231,17 +356,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
                   disabled={processingFile}
                 >
                   <Camera size={18} />
-                  <span>{processingFile ? 'Processing Photo...' : '📷 Take Photo of ID Card QR'}</span>
-                </button>
-
-                <button 
-                  type="button" 
-                  className="photo-shutter-btn secondary"
-                  onClick={() => galleryInputRef.current?.click()}
-                  disabled={processingFile}
-                >
-                  <Upload size={16} />
-                  <span>Upload QR Image</span>
+                  <span>{processingFile ? 'Scanning Photo...' : 'Take Photo of ID Card QR'}</span>
                 </button>
               </div>
 
@@ -288,7 +403,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
         </div>
 
         <div className="qr-modal-footer">
-          {!cameraError && (
+          {!cameraError && torchSupported && (
             <button 
               type="button" 
               className={`torch-toggle-btn ${torchOn ? 'active' : ''}`}
@@ -393,14 +508,11 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           background: #000;
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
         }
-        .camera-feed-area {
-          width: 100% !important;
-          height: 100% !important;
-        }
-        .camera-feed-area video {
-          object-fit: cover !important;
-          width: 100% !important;
-          height: 100% !important;
+        .camera-feed-video {
+          object-fit: cover;
+          width: 100%;
+          height: 100%;
+          display: block;
           border-radius: 14px;
         }
         .viewfinder-overlay {
@@ -549,14 +661,6 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
         .photo-shutter-btn.primary:hover {
           background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
           transform: translateY(-1px);
-        }
-        .photo-shutter-btn.secondary {
-          background: #1e2638;
-          border: 1px solid #2a3449;
-          color: #f8fafc;
-        }
-        .photo-shutter-btn.secondary:hover {
-          background: #28334a;
         }
         .manual-id-fallback-box {
           margin-top: 18px;

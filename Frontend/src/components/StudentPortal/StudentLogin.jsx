@@ -499,12 +499,14 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           z-index: 2;
         }
 
-        .modern-text-input {
+        .field-input-container .modern-text-input {
           width: 100%;
           box-sizing: border-box;
           height: 48px;
-          padding-left: 44px;
-          padding-right: 14px;
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+          padding-left: 44px !important;
+          padding-right: 14px !important;
           background: rgba(15, 23, 42, 0.75);
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 12px;
@@ -515,7 +517,7 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
           transition: all 0.2s ease;
         }
 
-        .modern-text-input:focus {
+        .field-input-container .modern-text-input:focus {
           border-color: #ef4444;
           background: rgba(15, 23, 42, 0.95);
           box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
