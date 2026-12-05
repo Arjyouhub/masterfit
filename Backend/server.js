@@ -498,7 +498,7 @@ async function getBatchSchedule(batchId, branchName) {
   try {
     let query = { code: key };
     if (branchName) {
-      query.branchName = new RegExp(`^${branchName.trim()}$`, 'i');
+      query.branchName = new RegExp(`^${escapeRegex(branchName.trim())}$`, 'i');
     }
     const dbBatch = await Batch.findOne(query).lean();
     if (dbBatch) {
@@ -634,9 +634,53 @@ const authorizeDeveloper = (req, res, next) => {
   next();
 };
 
+// Security Helpers: Regex escaping & sliding-window IP rate limiter
+const escapeRegex = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const createRateLimiter = ({ windowMs = 60 * 1000, maxRequests = 30, message = 'Too many requests. Please try again later.' }) => {
+  const hits = new Map();
+  // Periodically prune expired entries to prevent unbounded memory growth
+  const cleanupTimer = setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of hits.entries()) {
+      if (now > entry.resetAt) hits.delete(key);
+    }
+  }, Math.max(windowMs, 60000));
+  if (cleanupTimer.unref) cleanupTimer.unref();
+
+  return (req, res, next) => {
+    const ip = (typeof getClientIp === 'function' ? getClientIp(req) : req.ip) || 'unknown';
+    const now = Date.now();
+    const entry = hits.get(ip);
+
+    if (!entry || now > entry.resetAt) {
+      hits.set(ip, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    entry.count += 1;
+    if (entry.count > maxRequests) {
+      return res.status(429).json({ error: message });
+    }
+    return next();
+  };
+};
+
+const authRateLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 25,
+  message: 'Too many login attempts from this IP. Please wait a minute and try again.'
+});
+
+const publicRateLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 35,
+  message: 'Too many requests from this IP. Please slow down and try again.'
+});
+
 // Student Portal Security Helpers
 const generateSecureMpin = () => {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(crypto.randomInt(100000, 1000000));
 };
 
 const isWeakMpin = (mpin, mobile = '', dob = '') => {
@@ -703,6 +747,7 @@ const authenticateStudentSession = async (req, res, next) => {
 };
 
 const app = express();
+app.disable('x-powered-by');
 app.set('trust proxy', true);
 const PORT = process.env.TEST_PORT || process.env.PORT || 5000;
 
@@ -1534,7 +1579,7 @@ app.get('/api/public/batches', async (req, res) => {
 });
 
 // --- Public Trainer Registration Route ---
-app.post('/api/public/register/trainer', async (req, res) => {
+app.post('/api/public/register/trainer', publicRateLimiter, async (req, res) => {
   try {
     const { email, fullName, phone, profilePhoto } = req.body;
 
@@ -1614,7 +1659,7 @@ app.get('/api/branches', authenticateSession, async (req, res) => {
     const { role, branch } = req.user;
     let query = {};
     if (role !== 'superadmin' && role !== 'developer') {
-      query.name = new RegExp(`^${branch}$`, 'i');
+      query.name = new RegExp(`^${escapeRegex(branch)}$`, 'i');
     }
     const list = await Branch.find(query).sort({ name: 1 }).lean();
     res.json(list);
@@ -1638,7 +1683,7 @@ app.post('/api/branches', authenticateSession, authorizeRoles('superadmin', 'dev
     if (existingCode) {
       return res.status(400).json({ error: 'Branch code already exists' });
     }
-    const existingName = await Branch.findOne({ name: new RegExp(`^${cleanName}$`, 'i') });
+    const existingName = await Branch.findOne({ name: new RegExp(`^${escapeRegex(cleanName)}$`, 'i') });
     if (existingName) {
       return res.status(400).json({ error: 'Branch name already exists' });
     }
@@ -1677,7 +1722,7 @@ app.put('/api/branches/:id', authenticateSession, authorizeRoles('superadmin', '
         return res.status(400).json({ error: 'Branch name cannot be a valid hexadecimal ObjectId' });
       }
       if (trimmedName.toLowerCase() !== branch.name.toLowerCase()) {
-        const existingName = await Branch.findOne({ _id: { $ne: branch._id }, name: new RegExp(`^${trimmedName}$`, 'i') });
+        const existingName = await Branch.findOne({ _id: { $ne: branch._id }, name: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') });
         if (existingName) return res.status(400).json({ error: 'Branch name already exists' });
       }
       branch.name = trimmedName;
@@ -1725,7 +1770,7 @@ app.get('/api/public/batches', async (req, res) => {
     if (branchId) {
       query.branchId = branchId;
     } else if (branch) {
-      query.branch = new RegExp(`^${branch}$`, 'i');
+      query.branch = new RegExp(`^${escapeRegex(branch)}$`, 'i');
     }
 
     const list = await Batch.find(query).sort({ name: 1 }).lean();
@@ -1753,11 +1798,11 @@ app.get('/api/batches', authenticateSession, async (req, res) => {
       if (branchObj) {
         query.branchId = branchObj._id;
       } else {
-        query.branch = new RegExp(`^${branch}$`, 'i');
+        query.branch = new RegExp(`^${escapeRegex(branch)}$`, 'i');
       }
 
       if (role === 'trainer') {
-        query.code = new RegExp(`^${batch}$`, 'i');
+        query.code = new RegExp(`^${escapeRegex(batch)}$`, 'i');
       }
     }
 
@@ -2554,7 +2599,7 @@ app.get('/api/payments', authenticateSession, async (req, res) => {
         filter.branch = { $in: userBranches.map(b => new RegExp(`^${b}$`, 'i')) };
       }
     } else if (branch && branch !== 'All' && branch.trim() !== '') {
-      filter.branch = new RegExp(`^${branch.trim()}$`, 'i');
+      filter.branch = new RegExp(`^${escapeRegex(branch.trim())}$`, 'i');
     }
 
     if (batch && batch !== 'All') filter.batch = batch;
@@ -3139,7 +3184,7 @@ app.get('/api/students/:id/photo', authenticateSession, async (req, res) => {
 });
 
 // Public student self-enrollment endpoint
-app.post('/api/public/students', async (req, res) => {
+app.post('/api/public/students', publicRateLimiter, async (req, res) => {
   try {
     if (mongoose.connection.readyState !== 1) {
       const dbErr = 'Database connection is not active';
@@ -3204,16 +3249,33 @@ app.post('/api/public/students', async (req, res) => {
       const lastStudent = await Student.findOne().sort({ id: -1 });
       nextId = lastStudent && lastStudent.id ? lastStudent.id + 1 : 1;
 
-      req.body.id = nextId;
-      if (!req.body.uniqueStudentId) {
-        req.body.uniqueStudentId = await getNextUniqueStudentId(req.body.branch);
-      }
       const rawQrToken1 = crypto.randomBytes(24).toString('hex');
-      req.body.qrTokenHash = crypto.createHash('sha256').update(rawQrToken1).digest('hex');
-      req.body.qrTokenVersion = 1;
-      req.body.qrStatus = 'Active';
-      req.body.idCardStatus = 'Pending';
-      const encryptedBody = encryptStudentData(req.body);
+      const publicPayload = {
+        id: nextId,
+        uniqueStudentId: await getNextUniqueStudentId(dbBatch.branchName),
+        name: String(req.body.name).trim(),
+        age: Number(req.body.age),
+        dob: String(req.body.dob).trim(),
+        phone: String(req.body.phone).trim(),
+        parentPhone: String(req.body.parentPhone).trim(),
+        branch: dbBatch.branchName,
+        batch: dbBatch.code,
+        schedule: dbBatch.schedule,
+        belt: typeof req.body.belt === 'string' && req.body.belt.trim() ? req.body.belt.trim() : 'White',
+        gender: typeof req.body.gender === 'string' ? req.body.gender.trim() : undefined,
+        address: typeof req.body.address === 'string' ? req.body.address.trim() : undefined,
+        bloodGroup: typeof req.body.bloodGroup === 'string' ? req.body.bloodGroup.trim() : undefined,
+        photo: typeof req.body.photo === 'string' ? req.body.photo : undefined,
+        joinDate: typeof req.body.joinDate === 'string' && req.body.joinDate.trim() ? req.body.joinDate.trim() : new Date().toISOString().slice(0, 10),
+        status: 'Active',
+        paidMonths: {},
+        admissionPaid: false,
+        qrTokenHash: crypto.createHash('sha256').update(rawQrToken1).digest('hex'),
+        qrTokenVersion: 1,
+        qrStatus: 'Active',
+        idCardStatus: 'Pending'
+      };
+      const encryptedBody = encryptStudentData(publicPayload);
       const newStudent = new Student(encryptedBody);
 
       try {
@@ -3464,7 +3526,14 @@ app.put('/api/students/:id', authenticateSession, async (req, res) => {
       }
     }
 
-    const encryptedBody = encryptStudentData(req.body);
+    const updatePayload = { ...req.body };
+    delete updatePayload._id;
+    delete updatePayload.id;
+    delete updatePayload.uniqueStudentId;
+    delete updatePayload.qrTokenHash;
+    delete updatePayload.qrTokenVersion;
+
+    const encryptedBody = encryptStudentData(updatePayload);
     const updated = await Student.findOneAndUpdate({ id: Number(id) }, encryptedBody, { new: true });
 
     // If mobile number changed, update StudentAuth
@@ -3519,7 +3588,7 @@ app.get('/api/grading/students', authenticateSession, authorizeRoles('superadmin
     if (role === 'branchadmin' || role === 'trainer') {
       filter.branch = new RegExp(`^${branch}$`, 'i');
     } else if (req.query.branch && req.query.branch.toLowerCase() !== 'all') {
-      filter.branch = new RegExp(`^${req.query.branch}$`, 'i');
+      filter.branch = new RegExp(`^${escapeRegex(req.query.branch)}$`, 'i');
     }
 
     const baseStudents = await Student.find(filter).select('-photo').lean();
@@ -3669,7 +3738,7 @@ app.get('/api/grading/months', authenticateSession, authorizeRoles('superadmin',
     if (role === 'branchadmin' || role === 'trainer') {
       filter.branch = new RegExp(`^${branch}$`, 'i');
     } else if (req.query.branch && req.query.branch.toLowerCase() !== 'all') {
-      filter.branch = new RegExp(`^${req.query.branch}$`, 'i');
+      filter.branch = new RegExp(`^${escapeRegex(req.query.branch)}$`, 'i');
     }
 
     const baseStudents = await Student.find(filter).select('joinDate nextEligibleGradingDate lastGradingDate').lean();
@@ -4535,7 +4604,7 @@ const isTrainerBatchMatch = async (userBatch, bodyBatch) => {
 };
 
 // 7. Login validation (linked to User model authentication & audits)
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', authRateLimiter, async (req, res) => {
   try {
     const { loginType, username, password, branch, batch, deviceName, screenResolution } = req.body;
 
@@ -5612,7 +5681,7 @@ developerRouter.get('/users', async (req, res) => {
 
     const query = {};
     if (search) {
-      query.username = new RegExp(search, 'i');
+      query.username = new RegExp(escapeRegex(search), 'i');
     }
 
     const count = await User.countDocuments(query);
@@ -6794,7 +6863,7 @@ app.get('/api/admins', authenticateSession, authorizeRoles('superadmin', 'develo
       status: { $ne: 'SoftDeleted' }
     };
     if (role === 'branchadmin') {
-      query.branch = new RegExp(`^${branch}$`, 'i');
+      query.branch = new RegExp(`^${escapeRegex(branch)}$`, 'i');
       query.role = 'trainer';
     } else {
       query.role = { $in: ['superadmin', 'branchadmin', 'trainer'] };
@@ -7524,7 +7593,7 @@ app.post('/api/admin/allocate-batch', authenticateSession, authorizeRoles('super
 });
 
 // System Network Info (For phone testing and dynamic local Wi-Fi QR resolution)
-app.get('/api/system/network-info', (req, res) => {
+app.get('/api/system/network-info', authenticateSession, (req, res) => {
   try {
     const nets = os.networkInterfaces();
     let wifiIp = null;
@@ -7561,7 +7630,7 @@ app.get('/api/system/network-info', (req, res) => {
 // ==========================================
 
 // 1. Validate Scanned Student QR Code (Identifies student without logging in)
-app.post('/api/student/qr-validate', async (req, res) => {
+app.post('/api/student/qr-validate', publicRateLimiter, async (req, res) => {
   try {
     const { qrData } = req.body;
     if (!qrData) {
@@ -7595,7 +7664,7 @@ app.post('/api/student/qr-validate', async (req, res) => {
 });
 
 // 2. Student Instant QR Login (Zero MPIN required - Direct Access)
-app.post('/api/student/qr-login', async (req, res) => {
+app.post('/api/student/qr-login', authRateLimiter, async (req, res) => {
   try {
     const { qrData, studentId, id, uniqueId, mpin } = req.body;
     const rawTarget = studentId || id || uniqueId;
@@ -7628,7 +7697,7 @@ app.post('/api/student/qr-login', async (req, res) => {
         $or: [
           { uniqueStudentId: cleanSid },
           { uniqueStudentId: formattedHyphenSid },
-          { uniqueStudentId: new RegExp(`^${cleanSid.replace(/-/g, '[-]?')}$`, 'i') }
+          { uniqueStudentId: new RegExp(`^${escapeRegex(cleanSid).replace(/-/g, '[-]?')}$`, 'i') }
         ]
       });
     } else if (isPureDigits) {
@@ -7745,7 +7814,7 @@ app.post('/api/student/qr-login', async (req, res) => {
 });
 
 // 3. Direct Student Login (Unique Student ID or Registered Mobile Number - Direct Instant Access)
-app.post('/api/student/login', async (req, res) => {
+app.post('/api/student/login', authRateLimiter, async (req, res) => {
   try {
     const { studentId, uniqueId, identifier, loginMethod, mobileNumber, mpin } = req.body;
     const input = String(studentId || uniqueId || identifier || mobileNumber || '').trim();
@@ -7769,7 +7838,7 @@ app.post('/api/student/login', async (req, res) => {
         $or: [
           { uniqueStudentId: cleanSid },
           { uniqueStudentId: formattedHyphenSid },
-          { uniqueStudentId: new RegExp(`^${cleanSid.replace(/-/g, '[-]?')}$`, 'i') }
+          { uniqueStudentId: new RegExp(`^${escapeRegex(cleanSid).replace(/-/g, '[-]?')}$`, 'i') }
         ]
       });
     } else if (isPureDigits && !cleanMobile) {
@@ -7939,7 +8008,6 @@ app.get('/api/student/id-card', authenticateStudentSession, async (req, res) => 
       qrPayload = JSON.stringify({
         academy: 'MASTERFIT',
         sid: decStudent.uniqueStudentId || formatStudentId(decStudent.id),
-        token: studentDoc.qrTokenHash.slice(0, 32),
         v: studentDoc.qrTokenVersion || 1
       });
     }
@@ -7954,8 +8022,6 @@ app.get('/api/student/id-card', authenticateStudentSession, async (req, res) => 
       branch: decStudent.branch || 'Main Dojo',
       batch: resolvedBatch,
       joinDate: decStudent.joinDate || 'N/A',
-      bloodGroup: studentDoc.bloodGroup || 'O+',
-      phone: decStudent.phone || decStudent.parentPhone || '',
       bloodGroup: studentDoc.bloodGroup || 'O+',
       phone: decStudent.phone || decStudent.parentPhone || '',
       emergencyPhone: decStudent.parentPhone || decStudent.phone || 'N/A',
@@ -7978,6 +8044,13 @@ app.get('/api/admin/students/:id/id-card', authenticateSession, async (req, res)
       return res.status(404).json({ error: 'Student record not found' });
     }
 
+    if (req.user.role !== 'superadmin' && req.user.role !== 'developer') {
+      const allowedBranches = String(req.user.branch || '').toLowerCase().split(',').map(s => s.trim());
+      if (!allowedBranches.includes(String(studentDoc.branch || '').toLowerCase().trim())) {
+        return res.status(403).json({ error: 'Unauthorized: student belongs to another branch' });
+      }
+    }
+
     const decStudent = decryptStudent(studentDoc);
     const resolvedBatch = await resolveBatchDisplayName(decStudent.batch, decStudent.branch);
 
@@ -7989,7 +8062,6 @@ app.get('/api/admin/students/:id/id-card', authenticateSession, async (req, res)
       qrPayload = JSON.stringify({
         academy: 'MASTERFIT',
         sid: decStudent.uniqueStudentId || formatStudentId(decStudent.id),
-        token: studentDoc.qrTokenHash.slice(0, 32),
         v: studentDoc.qrTokenVersion || 1
       });
     }
@@ -8016,12 +8088,18 @@ app.get('/api/admin/students/:id/id-card', authenticateSession, async (req, res)
 });
 
 // 6. Admin - Regenerate Student QR Code
-app.post('/api/admin/students/:id/regenerate-qr', authenticateSession, async (req, res) => {
+app.post('/api/admin/students/:id/regenerate-qr', authenticateSession, authorizeRoles('superadmin', 'developer', 'branchadmin'), async (req, res) => {
   try {
     const sId = Number(req.params.id);
     const studentDoc = await Student.findOne({ id: sId });
     if (!studentDoc) {
       return res.status(404).json({ error: 'Student record not found' });
+    }
+    if (req.user.role !== 'superadmin' && req.user.role !== 'developer') {
+      const allowedBranches = String(req.user.branch || '').toLowerCase().split(',').map(s => s.trim());
+      if (!allowedBranches.includes(String(studentDoc.branch || '').toLowerCase().trim())) {
+        return res.status(403).json({ error: 'Unauthorized: student belongs to another branch' });
+      }
     }
 
     const qrResult = await issueStudentQR(studentDoc);
@@ -8037,7 +8115,7 @@ app.post('/api/admin/students/:id/regenerate-qr', authenticateSession, async (re
 });
 
 // 7. Admin - Revoke Student QR Code
-app.post('/api/admin/students/:id/revoke-qr', authenticateSession, async (req, res) => {
+app.post('/api/admin/students/:id/revoke-qr', authenticateSession, authorizeRoles('superadmin', 'developer', 'branchadmin'), async (req, res) => {
   try {
     const rawId = req.params.id;
     const numId = Number(rawId);
@@ -8053,6 +8131,12 @@ app.post('/api/admin/students/:id/revoke-qr', authenticateSession, async (req, r
     }
     if (!studentDoc) {
       return res.status(404).json({ error: 'Student record not found' });
+    }
+    if (req.user.role !== 'superadmin' && req.user.role !== 'developer') {
+      const allowedBranches = String(req.user.branch || '').toLowerCase().split(',').map(s => s.trim());
+      if (!allowedBranches.includes(String(studentDoc.branch || '').toLowerCase().trim())) {
+        return res.status(403).json({ error: 'Unauthorized: student belongs to another branch' });
+      }
     }
 
     studentDoc.qrStatus = 'Revoked';
@@ -8068,7 +8152,7 @@ app.post('/api/admin/students/:id/revoke-qr', authenticateSession, async (req, r
 });
 
 // 7b. Admin - Unrevoke / Restore Student QR Code
-app.post('/api/admin/students/:id/unrevoke-qr', authenticateSession, async (req, res) => {
+app.post('/api/admin/students/:id/unrevoke-qr', authenticateSession, authorizeRoles('superadmin', 'developer', 'branchadmin'), async (req, res) => {
   try {
     const rawId = req.params.id;
     const numId = Number(rawId);
@@ -8084,6 +8168,12 @@ app.post('/api/admin/students/:id/unrevoke-qr', authenticateSession, async (req,
     }
     if (!studentDoc) {
       return res.status(404).json({ error: 'Student record not found' });
+    }
+    if (req.user.role !== 'superadmin' && req.user.role !== 'developer') {
+      const allowedBranches = String(req.user.branch || '').toLowerCase().split(',').map(s => s.trim());
+      if (!allowedBranches.includes(String(studentDoc.branch || '').toLowerCase().trim())) {
+        return res.status(403).json({ error: 'Unauthorized: student belongs to another branch' });
+      }
     }
 
     studentDoc.qrStatus = 'Active';
@@ -8106,6 +8196,12 @@ app.post('/api/admin/students/:id/update-id-card-status', authenticateSession, a
     const studentDoc = await Student.findOne({ id: sId });
     if (!studentDoc) {
       return res.status(404).json({ error: 'Student not found' });
+    }
+    if (req.user.role !== 'superadmin' && req.user.role !== 'developer') {
+      const allowedBranches = String(req.user.branch || '').toLowerCase().split(',').map(s => s.trim());
+      if (!allowedBranches.includes(String(studentDoc.branch || '').toLowerCase().trim())) {
+        return res.status(403).json({ error: 'Unauthorized: student belongs to another branch' });
+      }
     }
 
     studentDoc.idCardStatus = status || 'Generated';
@@ -8407,7 +8503,7 @@ app.get('/api/admin/id-cards/list', authenticateSession, async (req, res) => {
 });
 
 // 1b. Create / Set MPIN using Registered Mobile Number Only
-app.post('/api/student/create-mpin', async (req, res) => {
+app.post('/api/student/create-mpin', authRateLimiter, async (req, res) => {
   try {
     const { mobileNumber, newMpin, confirmMpin } = req.body;
     if (!mobileNumber || !newMpin || !confirmMpin) {
@@ -8815,7 +8911,7 @@ app.post('/api/student/payments/submit', authenticateStudentSession, async (req,
       return res.status(400).json({ error: `Allocations total (₹${allocationSum}) does not match the payment amount (₹${totalAmount})` });
     }
 
-    const submissionId = `SUB-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const submissionId = `SUB-${Date.now()}-${crypto.randomInt(1000, 10000)}`;
 
     const submission = new StudentPaymentSubmission({
       submissionId,
@@ -9290,6 +9386,16 @@ app.post('/api/admin/students/:id/reset-mpin', authenticateSession, async (req, 
 app.get('/api/admin/students/:id/auth-status', authenticateSession, async (req, res) => {
   try {
     const sId = Number(req.params.id);
+    if (req.user.role !== 'superadmin' && req.user.role !== 'developer') {
+      const studentDoc = await Student.findOne({ id: sId }).select('branch').lean();
+      if (!studentDoc) {
+        return res.status(404).json({ error: 'Student not found' });
+      }
+      const allowedBranches = String(req.user.branch || '').toLowerCase().split(',').map(s => s.trim());
+      if (!allowedBranches.includes(String(studentDoc.branch || '').toLowerCase().trim())) {
+        return res.status(403).json({ error: 'Unauthorized: student belongs to another branch' });
+      }
+    }
     const auth = await StudentAuth.findOne({ studentId: sId }).lean();
     if (!auth) {
       return res.json({ exists: false, isActive: false });

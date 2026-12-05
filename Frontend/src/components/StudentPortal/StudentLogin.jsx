@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ShieldCheck, ArrowRight, ArrowLeft, AlertCircle, Sparkles, CheckCircle2, QrCode, CreditCard, Lock, Camera, Flame } from 'lucide-react';
 import QRCameraScanner from './QRCameraScanner.jsx';
 
@@ -43,7 +43,8 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         if (data.student) {
           localStorage.setItem('umai_student_data', JSON.stringify(data.student));
         }
-        document.cookie = `umai_student_token=${encodeURIComponent(data.token)}; path=/; max-age=604800;`;
+        const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `umai_student_token=${encodeURIComponent(data.token)}; path=/; max-age=604800; SameSite=Lax${secureFlag}`;
       }
 
       setSuccessMsg(`Welcome, ${data.student?.name || 'Student'}! Opening portal...`);
@@ -91,7 +92,8 @@ export default function StudentLogin({ apiBaseUrl, onLoginSuccess, onGoToWebsite
         if (data.student) {
           localStorage.setItem('umai_student_data', JSON.stringify(data.student));
         }
-        document.cookie = `umai_student_token=${encodeURIComponent(data.token)}; path=/; max-age=604800;`;
+        const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `umai_student_token=${encodeURIComponent(data.token)}; path=/; max-age=604800; SameSite=Lax${secureFlag}`;
       }
 
       setSuccessMsg(`Verified! Welcome, ${data.student?.name || 'Student'}! Opening portal...`);

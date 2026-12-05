@@ -87,6 +87,8 @@ export async function issueStudentQR(studentDoc) {
 /**
  * Validates a scanned QR payload against the database
  */
+const escapeRegex = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export async function validateStudentQRPayload(qrData) {
   try {
     let parsed = qrData;
@@ -125,7 +127,7 @@ export async function validateStudentQRPayload(qrData) {
         $or: [
           { uniqueStudentId: cleanSid },
           { uniqueStudentId: formattedHyphenSid },
-          { uniqueStudentId: new RegExp(`^${cleanSid.replace(/-/g, '[-]?')}$`, 'i') }
+          { uniqueStudentId: new RegExp(`^${escapeRegex(cleanSid).replace(/-/g, '[-]?')}$`, 'i') }
         ]
       });
     } else {

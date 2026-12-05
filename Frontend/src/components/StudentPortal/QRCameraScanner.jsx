@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { 
   Camera, X, Zap, ArrowRight, CameraOff
@@ -18,6 +18,11 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
   const fileInputRef = useRef(null);
   const hasScannedRef = useRef(false);
   const barcodeDetectorRef = useRef(null);
+  const onScanSuccessRef = useRef(onScanSuccess);
+
+  useEffect(() => {
+    onScanSuccessRef.current = onScanSuccess;
+  }, [onScanSuccess]);
 
   const stopCamera = () => {
     if (rafRef.current) {
@@ -28,7 +33,9 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
       streamRef.current.getTracks().forEach((track) => {
         try {
           track.stop();
-        } catch (_) {}
+        } catch {
+          // Ignore track stop errors during cleanup
+        }
       });
       streamRef.current = null;
     }
@@ -44,7 +51,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
     if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
       try {
         barcodeDetectorRef.current = new window.BarcodeDetector({ formats: ['qr_code'] });
-      } catch (_) {
+      } catch {
         barcodeDetectorRef.current = null;
       }
     }
@@ -68,7 +75,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
         let stream;
         try {
           stream = await navigator.mediaDevices.getUserMedia(constraints);
-        } catch (_) {
+        } catch {
           // Fallback to any available camera
           stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
         }
@@ -87,7 +94,9 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           if (caps.focusMode && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
             try {
               await videoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-            } catch (_) {}
+            } catch {
+              // Continuous autofocus not supported on this device
+            }
           }
         }
 
@@ -118,7 +127,9 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
                   if (codes && codes.length > 0 && codes[0].rawValue) {
                     decodedText = codes[0].rawValue;
                   }
-                } catch (_) {}
+                } catch {
+                  // Fallback to jsQR
+                }
               }
 
               // 2. Fallback / parallel jsQR decode on canvas
@@ -148,7 +159,7 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
               if (decodedText && isMounted && !hasScannedRef.current) {
                 hasScannedRef.current = true;
                 stopCamera();
-                onScanSuccess(decodedText);
+                onScanSuccessRef.current?.(decodedText);
                 return;
               }
             } finally {
@@ -218,7 +229,9 @@ export default function QRCameraScanner({ onScanSuccess, onClose, title = "Scan 
           if (codes && codes.length > 0 && codes[0].rawValue) {
             return codes[0].rawValue;
           }
-        } catch (_) {}
+        } catch {
+          // Fallback to jsQR
+        }
       }
 
       // 2. jsQR on downscaled full image (max 1200px)

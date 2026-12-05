@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { 
-  Printer, Download, ShieldCheck, X, User, Phone, MapPin, 
+import {
+  Printer, Download, ShieldCheck, X, User, Phone, MapPin,
   Users, Droplet, Calendar, CreditCard
 } from 'lucide-react';
 
@@ -63,7 +63,7 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
   const rawId = student.id || student.admissionNumber || '1';
   const bCode = getBranchCode(student.branch);
   const displayId = student.uniqueStudentId || `MF-${bCode}-${String(rawId).padStart(4, '0')}`;
-  
+
   // Instant QR URL:
   const getQrOrigin = () => {
     if (typeof window === 'undefined') return '';
@@ -305,7 +305,7 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
         <div className="mf-qr-clean-zone">
           <div className="mf-qr-vertical-divider"></div>
           <div className="mf-qr-box">
-            <QRCodeSVG 
+            <QRCodeSVG
               value={qrLoginUrl}
               size={94}
               level="H"
@@ -340,13 +340,13 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
         {/* Right: Authorised Signature */}
         <div className="mf-signature-block">
           <svg viewBox="0 0 130 36" className="mf-script-sig-svg">
-            <path 
-              d="M 12 28 C 22 10, 28 6, 36 18 C 42 27, 48 30, 56 12 C 62 0, 70 8, 76 22 C 82 14, 90 10, 102 18 C 114 26, 120 18, 126 14" 
-              fill="none" 
-              stroke="#ffffff" 
-              strokeWidth="2" 
-              strokeLinecap="round" 
-              strokeLinejoin="round" 
+            <path
+              d="M 12 28 C 22 10, 28 6, 36 18 C 42 27, 48 30, 56 12 C 62 0, 70 8, 76 22 C 82 14, 90 10, 102 18 C 114 26, 120 18, 126 14"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </svg>
           <div className="mf-sig-red-line"></div>
@@ -376,10 +376,10 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
             </button>
           </div>
         </div>
-        <div 
-          ref={displayZoneRef} 
-          className="id-cards-display-zone" 
-          style={{ 
+        <div
+          ref={displayZoneRef}
+          className="id-cards-display-zone"
+          style={{
             height: scale < 1 ? `${Math.ceil(335 * scale)}px` : 'auto',
             width: '100%',
             display: 'flex',
@@ -388,9 +388,9 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
             overflow: 'hidden'
           }}
         >
-          <div 
-            className="id-card-scaler" 
-            style={{ 
+          <div
+            className="id-card-scaler"
+            style={{
               transform: scale < 1 ? `scale(${scale})` : 'none',
               transformOrigin: 'top center',
               width: '530px',
@@ -438,10 +438,10 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
         </div>
 
         {/* Printable Card Area (CR80 Landscape) */}
-        <div 
-          ref={displayZoneRef} 
-          className="id-cards-display-zone" 
-          style={{ 
+        <div
+          ref={displayZoneRef}
+          className="id-cards-display-zone"
+          style={{
             height: scale < 1 ? `${Math.ceil(335 * scale)}px` : 'auto',
             width: '100%',
             display: 'flex',
@@ -450,9 +450,9 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
             overflow: 'hidden'
           }}
         >
-          <div 
-            className="id-card-scaler" 
-            style={{ 
+          <div
+            className="id-card-scaler"
+            style={{
               transform: scale < 1 ? `scale(${scale})` : 'none',
               transformOrigin: 'top center',
               width: '530px',

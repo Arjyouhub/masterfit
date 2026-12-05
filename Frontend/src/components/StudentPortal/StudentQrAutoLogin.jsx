@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ShieldCheck, Sparkles, AlertCircle, RefreshCw, CheckCircle2, ArrowRight, ArrowLeft, Flame } from 'lucide-react';
 
 export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToLogin, onGoToWebsite }) {
@@ -17,7 +17,7 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
 
   const studentId = getScannedId();
 
-  const performAutoLogin = async () => {
+  const performAutoLogin = useCallback(async () => {
     setStatus('processing');
     setErrorMsg('');
 
@@ -50,7 +50,8 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
         if (data.student) {
           localStorage.setItem('umai_student_data', JSON.stringify(data.student));
         }
-        document.cookie = `umai_student_token=${encodeURIComponent(data.token)}; path=/; max-age=604800;`;
+        const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `umai_student_token=${encodeURIComponent(data.token)}; path=/; max-age=604800; SameSite=Lax${secureFlag}`;
       }
 
       // Smooth transition to Student Portal
@@ -61,11 +62,14 @@ export default function StudentQrAutoLogin({ apiBaseUrl, onLoginSuccess, onGoToL
       setStatus('error');
       setErrorMsg(err.message || 'Unable to log in with this QR code.');
     }
-  };
+  }, [apiBaseUrl, onLoginSuccess, studentId]);
 
   useEffect(() => {
-    performAutoLogin();
-  }, [studentId]);
+    const timer = setTimeout(() => {
+      performAutoLogin();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [performAutoLogin]);
 
   return (
     <div className="modern-qr-login-page">

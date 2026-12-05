@@ -1656,7 +1656,7 @@ export function getBeltData(beltRaw = '') {
   const raw = String(beltRaw || '').trim();
   const lower = raw.toLowerCase();
 
-  let baseColor = 'white';
+  let baseColor;
   let stripes = 0;
 
   if (lower.includes('yellow')) baseColor = 'yellow';
