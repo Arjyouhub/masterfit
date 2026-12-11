@@ -117,8 +117,8 @@ export async function generateReceiptJpgBlob(receipt, options = {}) {
   ctx.fillStyle = '#ffffff';
   ctx.fillText(' MARTIAL ARTS ACADEMY', cardX + 28 + mfWidth, cardY + 52);
 
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 13px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
   ctx.fillText('OFFICIAL FEE PAYMENT RECEIPT', cardX + 28, cardY + 80);
 
   // PAID Badge in Header
@@ -148,21 +148,21 @@ export async function generateReceiptJpgBlob(receipt, options = {}) {
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  ctx.fillStyle = '#64748b';
-  ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
   ctx.fillText('RECEIPT NUMBER', cardX + 42, curY + 26);
 
   ctx.fillStyle = '#0f172a';
-  ctx.font = '800 18px Consolas, "Courier New", monospace';
+  ctx.font = 'bold 18px Consolas, "Courier New", monospace';
   ctx.fillText(String(receipt.receiptNumber || 'N/A'), cardX + 42, curY + 52);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#64748b';
-  ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
   ctx.fillText('PAYMENT DATE', cardX + cardW - 42, curY + 26);
 
   ctx.fillStyle = '#0f172a';
-  ctx.font = '700 16px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 17px "Segoe UI", Arial, sans-serif';
   ctx.fillText(String(receipt.paymentDate || ''), cardX + cardW - 42, curY + 52);
   ctx.textAlign = 'left';
 
@@ -170,13 +170,13 @@ export async function generateReceiptJpgBlob(receipt, options = {}) {
 
   // Student & Payment Info Rows
   infoRows.forEach((row, idx) => {
-    ctx.fillStyle = '#64748b';
-    ctx.font = '600 15px "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#334155';
+    ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
     ctx.fillText(row.label, cardX + 28, curY + 22);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = row.color || '#0f172a';
-    ctx.font = `${row.bold ? '700' : '600'} 15px "Segoe UI", Arial, sans-serif`;
+    ctx.font = `${row.bold ? '800' : 'bold'} 16px "Segoe UI", Arial, sans-serif`;
     ctx.fillText(String(row.value || ''), cardX + cardW - 28, curY + 22);
     ctx.textAlign = 'left';
 
@@ -202,7 +202,7 @@ export async function generateReceiptJpgBlob(receipt, options = {}) {
   ctx.stroke();
 
   ctx.fillStyle = '#e50914';
-  ctx.font = '800 12px "Segoe UI", Arial, sans-serif';
+  ctx.font = '800 13px "Segoe UI", Arial, sans-serif';
   ctx.fillText('FEE BREAKDOWN', cardX + 40, curY + 26);
 
   let bY = curY + 46;
@@ -212,13 +212,13 @@ export async function generateReceiptJpgBlob(receipt, options = {}) {
       : (item.feeMonth ? `${formatFeeMonth(item.feeMonth)} Fee` : 'Monthly Fee'));
     const amt = `₹${Number(item.amount || 0).toLocaleString('en-IN')}`;
 
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '600 14px "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
     ctx.fillText(desc, cardX + 40, bY + 14);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#15803d';
-    ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+    ctx.font = '800 16px "Segoe UI", Arial, sans-serif';
     ctx.fillText(amt, cardX + cardW - 40, bY + 14);
     ctx.textAlign = 'left';
 
@@ -243,22 +243,22 @@ export async function generateReceiptJpgBlob(receipt, options = {}) {
   ctx.stroke();
 
   ctx.fillStyle = '#166534';
-  ctx.font = '700 16px "Segoe UI", Arial, sans-serif';
+  ctx.font = '800 17px "Segoe UI", Arial, sans-serif';
   ctx.fillText('Total Amount Paid', cardX + 42, curY + 48);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#15803d';
-  ctx.font = '900 26px "Segoe UI", Arial, sans-serif';
+  ctx.font = '900 27px "Segoe UI", Arial, sans-serif';
   ctx.fillText(`₹${Number(receipt.amountPaid || 0).toLocaleString('en-IN')}`, cardX + cardW - 42, curY + 51);
 
   if (receipt.balance > 0) {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#b45309';
-    ctx.font = '600 14px "Segoe UI", Arial, sans-serif';
+    ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
     ctx.fillText('Remaining Balance', cardX + 42, curY + 88);
 
     ctx.textAlign = 'right';
-    ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+    ctx.font = '800 16px "Segoe UI", Arial, sans-serif';
     ctx.fillText(`₹${Number(receipt.balance || 0).toLocaleString('en-IN')}`, cardX + cardW - 42, curY + 88);
   }
   ctx.textAlign = 'left';
@@ -275,13 +275,13 @@ export async function generateReceiptJpgBlob(receipt, options = {}) {
   ctx.stroke();
   ctx.restore();
 
-  ctx.fillStyle = '#475569';
-  ctx.font = '600 13px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
   ctx.fillText(`Issued By: ${receipt.collectedBy || 'Academy Admin'}`, cardX + 28, curY + 28);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#64748b';
-  ctx.font = '500 12px "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
   ctx.fillText('Thank you for training with Masterfit!', cardX + cardW - 28, curY + 28);
   ctx.textAlign = 'left';
 
