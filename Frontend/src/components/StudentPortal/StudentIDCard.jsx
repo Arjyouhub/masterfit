@@ -157,17 +157,36 @@ export default function StudentIDCard({ student, onClose, isModal = true }) {
     </svg>
   );
 
-  // Official MF Logo SVG
+  // Official Masterfit Shield & MF Monogram Logo SVG
   const MFLogo = () => (
-    <svg viewBox="0 0 110 70" className="mf-brand-logo-svg">
-      <g transform="skewX(-14)">
-        {/* M */}
-        <path d="M6,52 L17,12 L28,34 L39,12 L50,52 L39,52 L34,29 L28,42 L23,29 L18,52 Z" fill="#ffffff" />
-        {/* F */}
-        <path d="M55,12 L84,12 L81,21 L65,21 L63,31 L78,31 L75,40 L61,40 L58,52 L47,52 Z" fill="#E50914" />
-        {/* Swoosh Underline */}
-        <path d="M4,57 Q40,66 90,52 Q50,72 4,57 Z" fill="#E50914" />
-      </g>
+    <svg viewBox="0 0 120 125" className="mf-brand-logo-svg" xmlns="http://www.w3.org/2000/svg">
+      {/* Main Red Shield Frame */}
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill="#E50914"
+        d="M60 10 C42 12 25 20 17 28 C16 58 24 85 60 108 C96 85 104 58 103 28 C95 20 78 12 60 10 Z M60 18 C75 20 88 26 95 32 C96 56 89 79 60 99 C31 79 24 56 25 32 C32 26 45 20 60 18 Z"
+      />
+      {/* Left & Right Outer Red Swoosh Blades */}
+      <path
+        fill="#E50914"
+        d="M13 52 C15 76 28 96 51 112 C34 95 21 76 16 54 Z"
+      />
+      <path
+        fill="#E50914"
+        d="M107 52 C105 76 92 96 69 112 C86 95 99 76 104 54 Z"
+      />
+      {/* Sharp White MF Monogram */}
+      <path
+        fill="#ffffff"
+        d="M36 37 L57 58 L89 27 L89 48 L67 70 L67 60 L81 46 L81 42 L57 66 L43 52 L43 70 L50 63 L55 68 L41 82 L36 77 Z"
+      />
+      {/* F Accent Bars */}
+      <path
+        fill="#ffffff"
+        d="M63 73 L74 84 L89 69 L89 60 L79 70 L83 74 L74 83 L67 76 Z"
+      />
+      <polygon fill="#ffffff" points="73,65 86,52 86,59 77,68" />
     </svg>
   );
 
@@ -633,9 +652,10 @@ const cardStyles = `
     z-index: 2;
   }
   .mf-brand-logo-svg {
-    width: 82px;
-    height: 52px;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    width: 56px;
+    height: 58px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 6px rgba(229, 9, 20, 0.35));
   }
   .mf-header-divider {
     width: 1.5px;
