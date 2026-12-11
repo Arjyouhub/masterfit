@@ -13,6 +13,7 @@ import StudentPortal from './components/StudentPortal/StudentPortal.jsx';
 import StudentQrAutoLogin from './components/StudentPortal/StudentQrAutoLogin.jsx';
 import StudentIDCard from './components/StudentPortal/StudentIDCard.jsx';
 import StudentIDCardsManager from './components/Admin/StudentIDCardsManager.jsx';
+import { shareReceiptJpg, downloadReceiptJpg } from './utils/receiptJpgGenerator.js';
 import gallery1Img from './assets/gallery1.jpg';
 import gallery2Img from './assets/gallery2_meditation.jpg';
 import gallery3Img from './assets/gallery3.jpg';
@@ -4625,69 +4626,28 @@ _Thank you for your payment! Please keep this receipt for future reference._ ðŸ™
 
   const handleShareReceipt = async (receipt) => {
     if (!receipt) return;
-    const text = generateReceiptShareText(receipt);
-
-    // Direct student number resolution (send directly to student's phone number on WhatsApp)
-    const sIdNum = Number(receipt.studentId);
-    const sIdStr = String(receipt.studentId || '').trim();
-
-    const matchStudent = (s) => {
-      if (!s) return false;
-      const idNum = Number(s.id);
-      if (!isNaN(idNum) && !isNaN(sIdNum) && idNum === sIdNum && idNum > 0) return true;
-      if (s.id != null && String(s.id).trim() === sIdStr && sIdStr) return true;
-      if (s._id && receipt.studentMongoId && String(s._id) === String(receipt.studentMongoId)) return true;
-      if (s.name && receipt.studentName && s.name.trim().toLowerCase() === receipt.studentName.trim().toLowerCase()) return true;
-      return false;
-    };
-
-    let studentObj = (Array.isArray(students) ? students.find(matchStudent) : null)
-      || (Array.isArray(searchedStudents) ? searchedStudents.find(matchStudent) : null);
-
-    let rawPhone = receipt.phone || receipt.parentPhone || receipt.studentPhone || (studentObj ? (studentObj.phone || studentObj.parentPhone) : '') || '';
-
-    // If phone not yet found in memory, attempt quick lookup by studentId
-    if (!rawPhone && receipt.studentId) {
-      try {
-        const token = getSessionToken();
-        const res = await fetch(`${API_BASE_URL}/students/${receipt.studentId}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const fetched = await res.json();
-          if (fetched) {
-            rawPhone = fetched.phone || fetched.parentPhone || '';
-          }
-        }
-      } catch (e) {
-        console.warn('Student phone fetch failed:', e);
-      }
+    try {
+      await shareReceiptJpg(receipt, {
+        batchName: getReceiptBatchName(receipt),
+        formatFeeMonth: formatReceiptFeeMonth
+      });
+    } catch (err) {
+      console.error('Receipt JPG share failed:', err);
+      alert('Failed to generate Receipt JPG: ' + (err.message || 'Unknown error'));
     }
+  };
 
-    let cleanPhone = String(rawPhone || '').replace(/\D/g, '');
-    let phoneParam = '';
-    if (cleanPhone.length === 10) {
-      phoneParam = `91${cleanPhone}`;
-    } else if (cleanPhone.length === 12 && cleanPhone.startsWith('91')) {
-      phoneParam = cleanPhone;
-    } else if (cleanPhone.length > 10) {
-      phoneParam = cleanPhone;
+  const handleDownloadReceiptJpg = async (receipt) => {
+    if (!receipt) return;
+    try {
+      await downloadReceiptJpg(receipt, {
+        batchName: getReceiptBatchName(receipt),
+        formatFeeMonth: formatReceiptFeeMonth
+      });
+    } catch (err) {
+      console.error('Receipt JPG download failed:', err);
+      alert('Failed to download Receipt JPG: ' + (err.message || 'Unknown error'));
     }
-
-    if (!phoneParam) {
-      const manualPhone = window.prompt(`WhatsApp phone number for ${receipt.studentName || 'student'}:\nPlease enter 10-digit number:`);
-      if (manualPhone) {
-        const cleaned = manualPhone.replace(/\D/g, '');
-        phoneParam = cleaned.length === 10 ? `91${cleaned}` : cleaned;
-      }
-    }
-
-    // Direct WhatsApp send to student's phone number
-    const waUrl = phoneParam
-      ? `https://api.whatsapp.com/send?phone=${phoneParam}&text=${encodeURIComponent(text)}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-
-    window.open(waUrl, '_blank');
   };
 
   const handleCopyReceiptText = (receipt) => {
@@ -23519,7 +23479,15 @@ _Thank you for your payment! Please keep this receipt for future reference._ ðŸ™
                       gap: '6px'
                     }}
                   >
-                    <Share2 size={15} /> Share via WhatsApp
+                    <Share2 size={15} /> Share JPG
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => handleDownloadReceiptJpg(activeReceipt)}
+                    style={{ background: '#e50914', borderColor: '#e50914', color: '#fff', fontWeight: 700, padding: '0.45rem 0.9rem', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    <FileDown size={15} /> Save JPG
                   </button>
                   <button
                     type="button"

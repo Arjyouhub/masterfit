@@ -6,6 +6,7 @@ import {
   ExternalLink, Eye, ChevronLeft, AlertCircle, Sparkles, Check, Copy, Users, ShieldCheck, Share2, Printer
 } from 'lucide-react';
 import StudentIDCard from './StudentIDCard.jsx';
+import { shareReceiptJpg } from '../../utils/receiptJpgGenerator.js';
 
 export default function StudentPortal({ apiBaseUrl, initialStudent, token, sessionToken, onLogout }) {
   const authToken = token || sessionToken || (typeof localStorage !== 'undefined' ? localStorage.getItem('umai_student_token') : '');
@@ -277,34 +278,21 @@ _Submitted via Masterfit Student Portal_ 🙏`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
-  const handleShareOfficialPayment = (payment) => {
+  const handleShareOfficialPayment = async (payment) => {
     if (!payment) return;
     const portalBatch = payment.batchName || (student.batch && !/^batch[_\d]/i.test(student.batch) ? student.batch : '');
-    const text = `🥋 *MASTERFIT ACADEMY - OFFICIAL RECEIPT*
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-🧾 *Receipt No:* ${payment.receiptNumber || 'N/A'}
-👤 *Student:* ${student.name || profileData?.student?.name || payment.studentName || 'Student'}
-🏢 *Branch:* ${student.branch || payment.branch || ''}
-${portalBatch ? `🥋 *Batch:* ${portalBatch}\n` : ''}📅 *Payment Date:* ${payment.paymentDate}
-💳 *Method:* ${payment.paymentMethod || 'Cash'}
-💰 *Amount Paid:* ₹${Number(payment.amountPaid || 0).toLocaleString('en-IN')}
-📋 *Fee Month:* ${payment.feeMonth || 'N/A'}
-✅ *Status:* Approved & Recorded
-━━━━━━━━━━━━━━━━━━━━━━━━━━
-_Masterfit Academy Student Portal Verification_ 🙏`;
-
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      navigator.share({
-        title: `Fee Receipt #${payment.receiptNumber}`,
-        text
-      }).catch(err => {
-        if (err.name !== 'AbortError') {
-          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
-        }
-      });
-      return;
+    try {
+      await shareReceiptJpg(
+        {
+          ...payment,
+          studentName: student.name || profileData?.student?.name || payment.studentName || 'Student',
+          branch: student.branch || payment.branch || ''
+        },
+        { batchName: portalBatch }
+      );
+    } catch (err) {
+      console.error('Receipt JPG share failed:', err);
     }
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   const handleMarkNotifRead = async (id) => {
